@@ -8,6 +8,7 @@ export type ListingSummary = {
   title: string;
   price_cents: number;
   category: string;
+  /** Display URLs (signed by the page), not raw storage paths. */
   images: string[];
   created_at: string;
 };
