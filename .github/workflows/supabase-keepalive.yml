@@ -1,0 +1,69 @@
+# Supabase keep-alive
+#
+# Why this exists: Supabase pauses free-tier projects after about a week with no
+# activity (for example over a school break). A paused project means the live
+# site stops working until someone un-pauses it in the dashboard.
+#
+# What it does: once a day, GitHub runs this job, which makes one tiny read-only
+# request to the database (it asks for a single campus id). That counts as
+# activity, so the project stays awake. It never writes or changes any data.
+#
+# Setup (one time): add two repository secrets, SUPABASE_URL and
+# SUPABASE_ANON_KEY, with the same values as in .env.local. The anon key is the
+# public key the website already uses in the browser, and the campuses table is
+# readable by everyone, so this needs no special permissions.
+
+name: Supabase keep-alive
+
+on:
+  schedule:
+    # Cron format: minute hour day-of-month month day-of-week (in UTC).
+    # "17 9 * * *" means every day at 09:17 UTC. An odd minute avoids the
+    # top-of-the-hour rush when GitHub's scheduled jobs can be delayed.
+    - cron: "17 9 * * *"
+  # Adds a "Run workflow" button on the Actions tab (or: gh workflow run supabase-keepalive.yml)
+  workflow_dispatch:
+
+# The job only needs to read the repository, nothing more.
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Supabase (read-only)
+        env:
+          # Secrets are passed in as environment variables. GitHub hides their
+          # values in the logs automatically.
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          # Stop with a clear message if the secrets were never added.
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Missing repository secrets SUPABASE_URL and/or SUPABASE_ANON_KEY."
+            echo "Add them with: gh secret set SUPABASE_URL  and  gh secret set SUPABASE_ANON_KEY"
+            echo "(paste the values from .env.local when prompted)."
+            exit 1
+          fi
+
+          # Remove a trailing slash so the URL below is well formed.
+          BASE_URL="${SUPABASE_URL%/}"
+
+          # Ask the REST API for one campus id. curl prints only the HTTP status
+          # code (-w), throws away the body (-o /dev/null) and stays quiet (-sS).
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+            --max-time 30 \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "$BASE_URL/rest/v1/campuses?select=id&limit=1")
+
+          echo "Supabase responded with HTTP $STATUS"
+
+          # 200 means OK. Anything else (401 bad key, 404 wrong URL, 5xx paused
+          # or down) fails the job, and GitHub emails the repository owner.
+          if [ "$STATUS" != "200" ]; then
+            echo "::error::Expected HTTP 200 from Supabase but got $STATUS. Check the secrets and whether the project is paused."
+            exit 1
+          fi
