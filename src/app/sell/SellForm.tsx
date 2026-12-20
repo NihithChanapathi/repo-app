@@ -130,7 +130,7 @@ export default function SellForm({ userId, campusId }: { userId: string; campusI
         <label className={label}>Photos (up to {MAX_PHOTOS})</label>
         <input
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp"
           multiple
           onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, MAX_PHOTOS))}
           className="text-sm"
