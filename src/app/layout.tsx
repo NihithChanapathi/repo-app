@@ -2,13 +2,28 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { APP_NAME, APP_TAGLINE } from "@/config/app";
 import Header from "@/components/Header";
+import { SITE_URL } from "@/lib/site";
 
 // Everything depends on the signed-in student, so always render on request.
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: `${APP_NAME} — student marketplace`, template: `%s · ${APP_NAME}` },
   description: APP_TAGLINE,
+  // Link previews. The preview image comes from src/app/opengraph-image.tsx.
+  openGraph: {
+    type: "website",
+    siteName: APP_NAME,
+    title: `${APP_NAME} — student marketplace`,
+    description: APP_TAGLINE,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${APP_NAME} — student marketplace`,
+    description: APP_TAGLINE,
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
