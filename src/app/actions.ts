@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { validateDisplayName } from "@/lib/profile";
 
 export async function signOut() {
   const supabase = await createClient();
@@ -61,4 +62,33 @@ export async function reportListing(listingId: string, formData: FormData) {
     .from("reports")
     .insert({ reporter_id: user.id, listing_id: listingId, reason: reason.slice(0, 500) });
   redirect(`/listings/${listingId}?reported=1`);
+}
+
+export type ProfileFormState = { status: "idle" | "success" | "error"; message: string };
+
+export async function updateDisplayName(
+  _prev: ProfileFormState,
+  formData: FormData,
+): Promise<ProfileFormState> {
+  const result = validateDisplayName(formData.get("display_name"));
+  if (!result.ok) return { status: "error", message: result.error };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login?next=/profile");
+
+  // Users may only update display_name, and RLS limits it to their own row.
+  // .select().single() turns "no row was updated" into an error too.
+  const { error } = await supabase
+    .from("profiles")
+    .update({ display_name: result.value })
+    .eq("id", user.id)
+    .select("id")
+    .single();
+  if (error) return { status: "error", message: "Couldn't save your name. Please try again." };
+
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Display name saved." };
 }
