@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORIES, MAX_PHOTOS, type CategoryId } from "@/config/app";
 import { createClient } from "@/lib/supabase/client";
+import { LISTING_IMAGES_BUCKET } from "@/lib/listing-images";
 
 const input = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2";
 const label = "mb-1 block text-sm font-medium";
@@ -28,10 +29,12 @@ export default function SellForm({ userId, campusId }: { userId: string; campusI
         const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
         const path = `${userId}/${crypto.randomUUID()}.${ext}`;
         const { error: upErr } = await supabase.storage
-          .from("listing-images")
+          .from(LISTING_IMAGES_BUCKET)
           .upload(path, file, { contentType: file.type });
         if (upErr) throw upErr;
-        images.push(supabase.storage.from("listing-images").getPublicUrl(path).data.publicUrl);
+        // Store the storage path, not a URL: the bucket is private, so pages
+        // create short-lived signed URLs when they show the photo.
+        images.push(path);
       }
 
       const dollars = Number(fd.get("price"));

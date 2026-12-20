@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { categoryLabel } from "@/config/app";
 import { formatDate, formatPrice, timeAgo } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { resolveImageUrls, signListingImages } from "@/lib/listing-images";
 import { reportListing, setListingStatus, startConversation } from "@/app/actions";
 
 type Props = {
@@ -34,6 +35,9 @@ export default async function ListingPage({ params, searchParams }: Props) {
     .maybeSingle();
   if (!l) notFound();
 
+  const signed = await signListingImages(supabase, [l.images]);
+  const images = resolveImageUrls(l.images, signed);
+
   const isOwner = l.seller_id === user.id;
   const details: [string, string | null][] = [
     ["Category", categoryLabel(l.category)],
@@ -49,12 +53,12 @@ export default async function ListingPage({ params, searchParams }: Props) {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <div className="space-y-2">
-        {l.images.length === 0 && (
+        {images.length === 0 && (
           <div className="flex aspect-square items-center justify-center rounded-xl bg-neutral-100 text-neutral-400">
             No photo
           </div>
         )}
-        {l.images.map((src: string) => (
+        {images.map((src) => (
           <img key={src} src={src} alt={l.title} className="w-full rounded-xl object-cover" />
         ))}
       </div>

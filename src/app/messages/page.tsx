@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/format";
+import { resolveImageUrls, signListingImages } from "@/lib/listing-images";
 
 export const metadata: Metadata = { title: "Messages" };
 
@@ -30,6 +31,9 @@ export default async function MessagesPage() {
     )
     .order("created_at", { ascending: false });
   const rows = (data ?? []) as unknown as Row[];
+  // Only the first photo is shown as a thumbnail, so only sign those.
+  const firstPhotos = rows.map((c) => c.listing?.images?.slice(0, 1) ?? []);
+  const signed = await signListingImages(supabase, firstPhotos);
 
   return (
     <div className="mx-auto max-w-xl">
@@ -42,12 +46,13 @@ export default async function MessagesPage() {
         <ul className="mt-4 divide-y divide-neutral-200 overflow-hidden rounded-xl border border-neutral-200 bg-white">
           {rows.map((c) => {
             const other = c.buyer_id === user.id ? c.seller : c.buyer;
+            const thumb = resolveImageUrls(c.listing?.images?.slice(0, 1), signed)[0];
             return (
               <li key={c.id}>
                 <Link href={`/messages/${c.id}`} className="flex items-center gap-3 p-3 hover:bg-neutral-50">
                   <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
-                    {c.listing?.images?.[0] && (
-                      <img src={c.listing.images[0]} alt="" className="h-full w-full object-cover" />
+                    {thumb && (
+                      <img src={thumb} alt="" className="h-full w-full object-cover" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
