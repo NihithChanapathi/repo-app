@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { APP_NAME, APP_TAGLINE } from "@/config/app";
+import Link from "next/link";
 import Header from "@/components/Header";
 
 // Everything depends on the signed-in student, so always render on request.
@@ -22,6 +23,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="mx-auto w-full max-w-5xl px-4 py-6 text-xs text-neutral-500">
           {APP_NAME} is run by students, for students. Meet in public campus spots and never pay
           for tickets or passes before verifying the transfer.
+          <nav className="mt-2 flex gap-4">
+            <Link href="/terms" className="hover:text-neutral-900">
+              Terms
+            </Link>
+            <Link href="/privacy" className="hover:text-neutral-900">
+              Privacy
+            </Link>
+          </nav>
         </footer>
       </body>
     </html>
