@@ -31,8 +31,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Your campus and display name.</strong> Your campus is set from your email
-            domain and can&apos;t be changed. Your display name is generated for you (for example
-            &quot;Student 1a2b&quot;) and doesn&apos;t include your email.
+            domain and can&apos;t be changed. Your display name starts as a generated one (for example
+            &quot;Student 1a2b&quot;) and you can change it on your profile page. It never includes
+            your email unless you type it in.
           </li>
           <li>
             <strong>Listings and photos.</strong> The title, description, price, category, status and
@@ -73,8 +74,10 @@ export default function PrivacyPage() {
             other campuses can&apos;t see them in the app.
           </li>
           <li>
-            Listing photos are stored at public web addresses so they load quickly, so anyone who
-            has a photo&apos;s link can view it. Don&apos;t put personal information in photos.
+            Listing photos are stored privately. The site shows them to signed-in students on your
+            campus through temporary links that expire after about an hour. Anyone a student shares
+            one of those links with can view the photo until it expires, so don&apos;t put personal
+            information in photos.
           </li>
           <li>Messages are visible only to the two students in the conversation.</li>
           <li>Your email address isn&apos;t shown to other students.</li>
