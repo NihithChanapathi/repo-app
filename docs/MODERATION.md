@@ -109,26 +109,27 @@ Removing a listing hides it from every student except the seller. It isn't delet
 
 ```sql
 update public.listings
-set status = 'removed'
+set status = 'removed', moderator_locked = true
 where id = 'PASTE-LISTING-ID-HERE';
 ```
 
+`moderator_locked = true` stops the seller from editing or relisting it (added in issue #39).
+
 The result should say `Success. 1 row affected` (or similar). 0 rows means the id was wrong.
 
-**Or in Table Editor:** open **listings**, find the row, double-click the `status` cell, choose `removed`, and save.
+**Or in Table Editor:** open **listings**, find the row, set `status` to `removed` and `moderator_locked` to `true`, and save.
 
-To undo a removal, set `status` back to `active`.
+To undo a removal, set `status` back to `active` and `moderator_locked` back to `false`.
 
 Things to know:
 
 - `status` can only be `active`, `sold` or `removed` (it's an enum, a fixed list of allowed values).
-- **The seller can put a removed listing back.** The current database rules let sellers change the status of their
-  own listings, including from `removed` to `active`. If a seller does that, or you think they will, ban them
-  (section 4). A database change to stop this is a planned follow-up.
-- **Photos stay reachable by direct link.** The `listing-images` storage bucket is still public, so anyone who
-  already has a photo's URL can open it even after the listing is removed. For harmful photos, also delete the
-  files: **Storage** → **listing-images** → open the folder named after the seller's user id → select the
-  files whose names match the listing's `images` URLs → **Delete**. (Making photos private is tracked in issue #11.)
+- **Always set `moderator_locked`.** Without it, the seller can set their listing back to `active` themselves.
+  (Requires the issue #39 migration to be applied.)
+- **Photos can still be seen by students on the same campus** who open them through the app, and anyone holding a
+  signed photo link can view it for about an hour after it was made. For harmful photos, also delete the files:
+  **Storage** → **listing-images** → open the folder named after the seller's user id → select the files named in
+  the listing's `images` column → **Delete**.
 
 ## 4. Block a user
 
@@ -142,7 +143,7 @@ Ban someone for scams, harassment, repeated rule-breaking, or anything in sectio
 
    ```sql
    update public.listings
-   set status = 'removed'
+   set status = 'removed', moderator_locked = true
    where seller_id = 'PASTE-USER-ID-HERE' and status = 'active';
    ```
 
