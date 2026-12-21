@@ -11,7 +11,7 @@ File a GitHub Issue (Bug report template) for anything that fails, with the step
 - [ ] 1.1 Home page loads and looks right on the phone (no sideways scrolling, text readable).
 - [ ] 1.2 Footer links to Terms and Privacy open while signed out.
 - [ ] 1.3 Visiting `/sell` or `/messages` signed out sends you to the login page.
-- [ ] 1.4 A made-up URL (e.g. `/nope`) shows the friendly 404 page.
+- [ ] 1.4 A made-up URL (e.g. `/nope`) sends you to login when signed out, and shows the friendly 404 page when signed in.
 - [ ] 1.5 Sharing the home URL in iMessage or another chat shows a link preview with the Repo name and image.
 
 ## 2. Sign in
