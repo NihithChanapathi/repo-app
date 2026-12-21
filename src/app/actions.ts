@@ -43,7 +43,13 @@ export async function startConversation(listingId: string) {
 
 export async function setListingStatus(listingId: string, status: "sold" | "removed" | "active") {
   const supabase = await createClient();
-  await supabase.from("listings").update({ status }).eq("id", listingId);
+  // RLS blocks updates silently (0 rows, no error), e.g. on a moderator-locked listing.
+  const { data: updated } = await supabase
+    .from("listings")
+    .update({ status })
+    .eq("id", listingId)
+    .select("id");
+  if (!updated?.length) redirect(`/listings/${listingId}?error=status`);
   revalidatePath("/");
   revalidatePath(`/listings/${listingId}`);
   redirect(status === "active" ? `/listings/${listingId}` : "/");
