@@ -28,6 +28,7 @@ Done:
 | [#16](https://github.com/NihithChanapathi/repo-app/issues/16) | SEO and link previews | Claude | |
 | [#17](https://github.com/NihithChanapathi/repo-app/issues/17) | Keep Supabase from pausing while inactive | Claude, then you add 2 secrets | ✅ |
 | [#18](https://github.com/NihithChanapathi/repo-app/issues/18) | Moderation runbook | Claude | |
+| [#39](https://github.com/NihithChanapathi/repo-app/issues/39) | Sellers can undo a moderator's removal | Claude, then you run `db push` | ✅ |
 | [#19](https://github.com/NihithChanapathi/repo-app/issues/19) | Turn on "Confirm email" in Supabase Auth | You | ✅ |
 | [#20](https://github.com/NihithChanapathi/repo-app/issues/20) | Choose and buy a domain, connect it to Vercel | You | ✅ |
 | [#21](https://github.com/NihithChanapathi/repo-app/issues/21) | Set up custom SMTP for auth emails | You (Claude guides) | ✅ |
@@ -39,6 +40,27 @@ Done:
 | [#27](https://github.com/NihithChanapathi/repo-app/issues/27) | Beta test with 5–10 students | You | |
 | [#28](https://github.com/NihithChanapathi/repo-app/issues/28) | Launch | You | ✅ |
 
+## Claude's pull requests (ready to merge)
+
+All of them were tested **together** on Dec 20: no merge conflicts, lint and typecheck clean, 66 tests passing,
+build passing, and 0 `npm audit` vulnerabilities. Merge them in this order with **Squash and merge**:
+
+| Order | PR | Issue | Before or after merging |
+|---|---|---|---|
+| 1 | [#30](https://github.com/NihithChanapathi/repo-app/pull/30) Next.js 16.4.5 + `npm audit fix` | #10 | none |
+| 2 | [#31](https://github.com/NihithChanapathi/repo-app/pull/31) 404 and error pages | #14 | none |
+| 3 | [#34](https://github.com/NihithChanapathi/repo-app/pull/34) security headers | #12 | after the deploy, click through the site and check the browser console for CSP errors |
+| 4 | [#35](https://github.com/NihithChanapathi/repo-app/pull/35) Supabase keep-alive | #17 | **before:** `gh secret set SUPABASE_URL` and `gh secret set SUPABASE_ANON_KEY`. **After:** `gh workflow run supabase-keepalive.yml` |
+| 5 | [#33](https://github.com/NihithChanapathi/repo-app/pull/33) profile page | #13 | none |
+| 6 | [#37](https://github.com/NihithChanapathi/repo-app/pull/37) private photos | #11 | migration (see below) |
+| 7 | [#40](https://github.com/NihithChanapathi/repo-app/pull/40) moderator lock | #39 | migration (see below) |
+| 8 | [#32](https://github.com/NihithChanapathi/repo-app/pull/32) Terms and Privacy | #15 | read the drafts. Set `LEGAL_CONTACT` before launch |
+| 9 | [#36](https://github.com/NihithChanapathi/repo-app/pull/36) SEO and link previews | #16 | none |
+| 10 | [#38](https://github.com/NihithChanapathi/repo-app/pull/38) moderation runbook | #18 | none |
+| 11 | [#29](https://github.com/NihithChanapathi/repo-app/pull/29) this plan | — | none |
+
+After #37 and #40 are merged, apply both migrations at once: `git checkout main && git pull && supabase db push --linked`.
+
 ## Daily goals
 
 You're away **Wednesday Dec 23 through Tuesday Dec 29**. Anything that needs you, or needs time to settle (DNS,
@@ -47,8 +69,8 @@ the Supabase keep-alive), is scheduled before you leave.
 | Day | Goal for the day | Tasks |
 |---|---|---|
 | **Sun Dec 20** | Plan set, Claude's PRs opened | Claude: #10–#18 as PRs. You: nothing more tonight. |
-| **Mon Dec 21** | Merge the safe PRs and make the decisions | Review and merge #10, #12, #14, #18. Turn on Confirm email (#19). Decide plans (#26). Pick a domain (#20). |
-| **Tue Dec 22** | **Everything that has to happen before you leave** | Add the keep-alive secrets and merge #17 (**required**, or Supabase may pause). Read the legal drafts and merge #15, then #13, #16, #11. Run `db push` for #11 (#24). Buy the domain and connect it to Vercel (#20). Create the Resend account and add its DNS records (#21) so they verify while you're away. |
+| **Mon Dec 21** | Merge the safe PRs and make the decisions | Merge PRs 1–5 from the table above (add the keep-alive secrets first). Turn on Confirm email (#19). Decide plans (#26). Pick a domain (#20). |
+| **Tue Dec 22** | **Everything that has to happen before you leave** | Make sure the keep-alive (#35) is merged and has run once (**required**, or Supabase may pause). Merge PRs 6–11, then run `supabase db push --linked` (#24) and ask Claude to verify. Buy the domain and connect it to Vercel (#20). Create the Resend account and add its DNS records (#21) so they verify while you're away. |
 | Wed Dec 23 – Tue Dec 29 | Away | Nothing required. The keep-alive runs daily and DNS verifies on its own. |
 | **Wed Dec 30** | Email and domain finished | Finish SMTP in Supabase (#21). Point Auth at the domain and update the email templates (#22). Verify sign-in (#23). |
 | **Thu Dec 31** | QA pass | Run the phone checklist (#25) and file a bug issue for each problem. |
