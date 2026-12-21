@@ -87,8 +87,16 @@ export default async function ListingPage({ params, searchParams }: Props) {
         {l.description && <p className="whitespace-pre-wrap text-sm">{l.description}</p>}
 
         {error === "chat" && <p className="text-sm text-red-600">Couldn&apos;t start the chat. Try again.</p>}
+        {error === "status" && (
+          <p className="text-sm text-red-600">Couldn&apos;t update this listing. Refresh and try again.</p>
+        )}
 
-        {isOwner ? (
+        {isOwner && l.moderator_locked ? (
+          <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
+            This listing was removed by moderators and can&apos;t be relisted. Contact us if you
+            think this was a mistake.
+          </p>
+        ) : isOwner ? (
           <div className="flex gap-2">
             {l.status === "active" ? (
               <form action={setListingStatus.bind(null, l.id, "sold")}>
