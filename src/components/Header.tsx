@@ -26,6 +26,9 @@ export default async function Header() {
               <Link href="/messages" className="text-neutral-600 hover:text-neutral-900">
                 Messages
               </Link>
+              <Link href="/profile" className="text-neutral-600 hover:text-neutral-900">
+                Profile
+              </Link>
               <Link
                 href="/sell"
                 className="rounded-full bg-neutral-900 px-4 py-1.5 font-medium text-white hover:bg-neutral-700"

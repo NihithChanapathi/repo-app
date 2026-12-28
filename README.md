@@ -61,8 +61,9 @@ Add a row to `public.campuses` in Supabase and an entry in `CAMPUSES` in `src/co
 
 ## Reviewing reports
 
-Reports are stored in the `reports` table and visible only from the Supabase dashboard
-(Table Editor → reports) for now.
+Reports are stored in the `reports` table and visible only from the Supabase dashboard for now.
+See the [moderation runbook](docs/MODERATION.md) for how to review reports, remove listings, ban users
+and handle account deletion requests.
 
 ## Suggested next steps
 

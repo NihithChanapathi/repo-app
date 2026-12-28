@@ -3,6 +3,7 @@ import { APP_NAME, APP_TAGLINE, CAMPUSES, CATEGORIES } from "@/config/app";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import ListingCard, { type ListingSummary } from "@/components/ListingCard";
+import { resolveImageUrls, signListingImages } from "@/lib/listing-images";
 
 export default async function Home({
   searchParams,
@@ -35,7 +36,12 @@ export default async function Home({
   if (category && CATEGORIES.some((c) => c.id === category)) query = query.eq("category", category);
   if (q) query = query.ilike("title", `%${q.replace(/[%,()]/g, " ").trim()}%`);
   const { data } = await query;
-  const listings = (data ?? []) as ListingSummary[];
+  const rows = (data ?? []) as ListingSummary[];
+  // Photos are private: turn stored paths into signed URLs with one request for
+  // the page. Cards only show the first photo, so only that one is signed.
+  const covers = rows.map((l) => l.images.slice(0, 1));
+  const signed = await signListingImages(supabase, covers);
+  const listings = rows.map((l, i) => ({ ...l, images: resolveImageUrls(covers[i], signed) }));
 
   const chip = (active: boolean) =>
     `whitespace-nowrap rounded-full border px-3 py-1 text-sm ${
