@@ -1,0 +1,67 @@
+# QA checklist
+
+Run this on **production** with a real phone before beta (#25) and again before launch. You need two accounts
+on **different campuses** (e.g. an `@ncsu.edu` and an `@unc.edu` address) for the isolation checks. A friend's
+account works.
+
+File a GitHub Issue (Bug report template) for anything that fails, with the step number and a screenshot.
+
+## 1. Signed out
+
+- [ ] 1.1 Home page loads and looks right on the phone (no sideways scrolling, text readable).
+- [ ] 1.2 Footer links to Terms and Privacy open while signed out.
+- [ ] 1.3 Visiting `/sell` or `/messages` signed out sends you to the login page.
+- [ ] 1.4 A made-up URL (e.g. `/nope`) sends you to login when signed out, and shows the friendly 404 page when signed in.
+- [ ] 1.5 Sharing the home URL in iMessage or another chat shows a link preview with the Repo name and image.
+
+## 2. Sign in
+
+- [ ] 2.1 A non-campus email (e.g. gmail) is rejected with a clear message.
+- [ ] 2.2 A campus email gets a magic link within a minute, and the sender looks legitimate (your domain, not Supabase).
+- [ ] 2.3 The link opens the **live site** (not localhost) and you land signed in.
+- [ ] 2.4 Opening the same link a second time doesn't sign you in again (expected) and shows a helpful error.
+
+## 3. Profile
+
+- [ ] 3.1 `/profile` shows your email and the correct campus.
+- [ ] 3.2 Changing the display name works, and it shows on your listings.
+- [ ] 3.3 An empty name or one over 50 characters is rejected with a clear message.
+
+## 4. Selling
+
+- [ ] 4.1 Post a listing with 2+ photos taken with the phone camera.
+- [ ] 4.2 A non-image file or a photo over 5 MB is rejected with a clear message.
+- [ ] 4.3 The listing appears in the campus feed with its photo.
+- [ ] 4.4 Mark as sold: the badge shows, and the listing leaves the active feed. Relist works.
+- [ ] 4.5 Delete removes it from the feed.
+
+## 5. Buying and messaging (two accounts, **same** campus)
+
+- [ ] 5.1 Account B sees Account A's listing and taps "Message seller".
+- [ ] 5.2 Messages appear on both sides without refreshing (realtime).
+- [ ] 5.3 Tapping "Message seller" twice doesn't create two chats.
+- [ ] 5.4 The inbox lists the conversation with the other person's display name.
+
+## 6. Campus isolation (two accounts, **different** campuses)
+
+- [ ] 6.1 The UNC account doesn't see NC State listings in the feed or search.
+- [ ] 6.2 Opening an NC State listing's URL directly as the UNC account shows the 404 page.
+- [ ] 6.3 Opening an NC State listing's photo URL as the UNC account (or signed out) doesn't load the photo.
+
+## 7. Reporting and moderation
+
+- [ ] 7.1 Report a listing. The "Thanks" message shows.
+- [ ] 7.2 The report appears in Supabase using the query in [MODERATION.md](MODERATION.md).
+- [ ] 7.3 Following the runbook to remove the listing hides it from the feed.
+
+## 8. Sign out and errors
+
+- [ ] 8.1 Sign out returns you to the home page, and the back button doesn't show private pages.
+- [ ] 8.2 Turn on airplane mode and try to load a page. Turn it off and retry. The app recovers.
+
+## 9. Behind the scenes (Claude can check these)
+
+- [ ] 9.1 Security headers present on production (`curl -I`).
+- [ ] 9.2 No errors in Vercel runtime logs during the QA run.
+- [ ] 9.3 Supabase Security Advisor shows no critical warnings.
+- [ ] 9.4 The keep-alive GitHub Action has run successfully in the last 24 hours.
