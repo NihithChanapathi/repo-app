@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/terms", "/privacy", "/login"],
+      allow: ["/", "/terms", "/privacy", "/login", "/signup"],
       disallow: ["/listings", "/messages", "/sell", "/auth"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

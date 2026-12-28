@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CAMPUSES, CATEGORIES, campusForEmail, categoryLabel } from "./app";
+import { BRAND_COLORS, CAMPUSES, CATEGORIES, campusForEmail, categoryLabel } from "./app";
 
 describe("campusForEmail", () => {
   it.each([
@@ -42,6 +42,13 @@ describe("categoryLabel", () => {
 
   it("falls back to the raw id for an unknown category", () => {
     expect(categoryLabel("mystery")).toBe("mystery");
+  });
+});
+
+describe("brand colors", () => {
+  it.each(Object.entries(BRAND_COLORS))("%s matches globals.css", (name, value) => {
+    const css = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf8");
+    expect(css).toContain(`--color-${name}: ${value};`);
   });
 });
 

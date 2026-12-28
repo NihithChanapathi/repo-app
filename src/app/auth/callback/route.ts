@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
+import { safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
+// Links in sign-up and password-reset emails land here.
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const rawNext = searchParams.get("next") ?? "/";
-  // Only allow same-site relative redirects.
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
+  const next = safeNextPath(searchParams.get("next"));
 
   if (code) {
     const supabase = await createClient();

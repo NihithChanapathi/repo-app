@@ -19,8 +19,8 @@ export default async function SellPage() {
   if (!profile) redirect("/login");
 
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="text-2xl font-bold">Post a listing</h1>
+    <div className="mx-auto w-full max-w-xl">
+      <h1 className="text-[2rem] leading-tight font-medium sm:text-[2.375rem]">Post a listing</h1>
       <SellForm userId={user.id} campusId={profile.campus_id} />
     </div>
   );

@@ -16,10 +16,15 @@ File a GitHub Issue (Bug report template) for anything that fails, with the step
 
 ## 2. Sign in
 
-- [ ] 2.1 A non-campus email (e.g. gmail) is rejected with a clear message.
-- [ ] 2.2 A campus email gets a magic link within a minute, and the sender looks legitimate (your domain, not Supabase).
-- [ ] 2.3 The link opens the **live site** (not localhost) and you land signed in.
+- [ ] 2.1 Creating an account with a non-campus email (e.g. gmail) or a short password is rejected with a clear message.
+- [ ] 2.2 A campus email gets a confirmation email within a minute, and the sender looks legitimate (your domain, not Supabase).
+- [ ] 2.3 The link or code works on the **live site** (not localhost), and you finish signed in with the name you chose.
 - [ ] 2.4 Opening the same link a second time doesn't sign you in again (expected) and shows a helpful error.
+- [ ] 2.5 You can sign out from the profile page and sign back in with your password. A wrong password shows a clear message.
+- [ ] 2.6 "Reset your password" sends an email, and the new password works while the old one doesn't.
+- [ ] 2.7 **Stranger's password (security):** create an account and don't open the email. In a private window, sign up again with
+      the same address and a different password. Open the newest email but close the tab before saving a password. Neither
+      password may work until you reset it.
 
 ## 3. Profile
 

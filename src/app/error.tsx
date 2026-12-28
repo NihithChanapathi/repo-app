@@ -11,19 +11,19 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
   }, [error]);
 
   return (
-    <div className="mx-auto max-w-sm py-16 text-center">
-      <h1 className="text-2xl font-bold">Something went wrong</h1>
-      <p className="mt-2 text-sm text-neutral-600">
+    <div className="mx-auto w-full max-w-[25rem] py-16">
+      <h1 className="text-[2rem] leading-tight font-medium sm:text-[2.375rem]">Something went wrong</h1>
+      <p className="mt-3 text-soft">
         That didn&apos;t load. It&apos;s probably temporary, so try again.
       </p>
-      <div className="mt-6 flex items-center justify-center gap-4 text-sm">
+      <div className="mt-7 flex items-center gap-6">
         <button
           onClick={() => retry()}
-          className="rounded-full bg-neutral-900 px-4 py-1.5 font-medium text-white hover:bg-neutral-700"
+          className="btn"
         >
           Try again
         </button>
-        <Link href="/" className="text-neutral-600 hover:text-neutral-900">
+        <Link href="/" className="text-link">
           Go home
         </Link>
       </div>

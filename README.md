@@ -24,7 +24,7 @@ and only see listings from their own campus.
    npm run dev
    ```
 
-   Open http://localhost:3000, sign in with an `@ncsu.edu` address, and post a test listing.
+   Open http://localhost:3000, create an account with an `@ncsu.edu` address, and post a test listing.
 
 ## Testing
 

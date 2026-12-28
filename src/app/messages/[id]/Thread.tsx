@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import FormError from "@/components/FormError";
 import { createClient } from "@/lib/supabase/client";
 
 type Msg = { id: string; sender_id: string; body: string; created_at: string };
@@ -17,7 +18,8 @@ export default function Thread({
   const [messages, setMessages] = useState<Msg[]>(initial);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
-  const bottom = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  const list = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const supabase = createClient();
@@ -43,7 +45,8 @@ export default function Thread({
   }, [conversationId]);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth" });
+    // Scroll only the message list, not the whole page.
+    list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [messages.length]);
 
   async function send(e: React.FormEvent) {
@@ -51,6 +54,7 @@ export default function Thread({
     const body = text.trim();
     if (!body) return;
     setSending(true);
+    setFailed(false);
     const supabase = createClient();
     const { data } = await supabase
       .from("messages")
@@ -60,42 +64,50 @@ export default function Thread({
     if (data) {
       setMessages((prev) => (prev.some((p) => p.id === data.id) ? prev : [...prev, data]));
       setText("");
+    } else {
+      setFailed(true);
     }
     setSending(false);
   }
 
   return (
-    <div className="mt-4 flex flex-col rounded-xl border border-neutral-200 bg-white">
-      <div className="flex h-[55vh] flex-col gap-2 overflow-y-auto p-4">
+    <div className="mt-5 flex flex-col rounded-sm border border-line bg-field">
+      <div ref={list} className="flex h-[55vh] flex-col gap-2 overflow-y-auto overscroll-contain p-4">
         {messages.length === 0 && (
-          <p className="m-auto text-sm text-neutral-400">Say hi and ask about pickup.</p>
+          <p className="m-auto text-soft">Say hi and ask about pickup.</p>
         )}
         {messages.map((m) => {
           const mine = m.sender_id === userId;
           return (
             <div
               key={m.id}
-              className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
-                mine ? "self-end bg-neutral-900 text-white" : "self-start bg-neutral-100"
+              className={`max-w-[80%] rounded-lg px-3.5 py-2 whitespace-pre-wrap wrap-anywhere ${
+                mine ? "self-end bg-accent text-on-accent" : "self-start bg-fill"
               }`}
             >
               {m.body}
             </div>
           );
         })}
-        <div ref={bottom} />
       </div>
-      <form onSubmit={send} className="flex gap-2 border-t border-neutral-200 p-3">
+      {failed && (
+        <div className="px-4 pb-3">
+          <FormError>Your message didn&apos;t send. Try again.</FormError>
+        </div>
+      )}
+      <form onSubmit={send} className="flex gap-2 border-t border-line p-3">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={2000}
+          aria-label="Message"
           placeholder="Write a message"
-          className="flex-1 rounded-full border border-neutral-300 px-4 py-2 text-sm"
+          autoComplete="off"
+          className="field min-w-0 flex-1"
         />
         <button
           disabled={sending || !text.trim()}
-          className="rounded-full bg-neutral-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="btn"
         >
           Send
         </button>

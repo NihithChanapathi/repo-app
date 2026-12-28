@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { categoryLabel } from "@/config/app";
 import { formatPrice, timeAgo } from "@/lib/format";
 
 export type ListingSummary = {
@@ -15,26 +14,21 @@ export type ListingSummary = {
 
 export default function ListingCard({ l }: { l: ListingSummary }) {
   return (
-    <Link
-      href={`/listings/${l.id}`}
-      className="group overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:shadow-md"
-    >
-      <div className="aspect-square bg-neutral-100">
+    <Link href={`/listings/${l.id}`} className="group block min-w-0">
+      <div className="aspect-square overflow-hidden bg-fill">
         {l.images[0] ? (
-          <img src={l.images[0]} alt={l.title} className="h-full w-full object-cover" />
+          <img src={l.images[0]} alt="" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-neutral-400">
-            No photo
-          </div>
+          <div className="flex h-full items-center justify-center text-sm text-soft">No photo</div>
         )}
       </div>
-      <div className="p-3">
-        <div className="font-semibold">{formatPrice(l.price_cents)}</div>
-        <div className="truncate text-sm">{l.title}</div>
-        <div className="mt-1 text-xs text-neutral-500">
-          {categoryLabel(l.category)} · {timeAgo(l.created_at)}
+      <div className="mt-2.5 justify-between gap-3 font-medium sm:flex">
+        <div className="line-clamp-2 min-w-0 wrap-anywhere underline-offset-4 group-hover:underline sm:line-clamp-1">
+          {l.title}
         </div>
+        <div className="tabular-nums">{formatPrice(l.price_cents)}</div>
       </div>
+      <div className="text-sm text-soft">{timeAgo(l.created_at)}</div>
     </Link>
   );
 }

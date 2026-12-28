@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import FormError from "@/components/FormError";
 import { CATEGORIES, MAX_PHOTOS, type CategoryId } from "@/config/app";
 import { createClient } from "@/lib/supabase/client";
 import { LISTING_IMAGES_BUCKET } from "@/lib/listing-images";
 
-const input = "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2";
-const label = "mb-1 block text-sm font-medium";
 
 export default function SellForm({ userId, campusId }: { userId: string; campusId: string }) {
   const router = useRouter();
@@ -68,13 +67,14 @@ export default function SellForm({ userId, campusId }: { userId: string; campusI
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-6 space-y-4">
+    <form onSubmit={onSubmit} className="mt-8 space-y-5">
       <div>
-        <label className={label}>Category</label>
+        <label htmlFor="category" className="field-label">Category</label>
         <select
+          id="category"
           value={category}
           onChange={(e) => setCategory(e.target.value as CategoryId)}
-          className={input}
+          className="field"
         >
           {CATEGORIES.map((c) => (
             <option key={c.id} value={c.id}>
@@ -85,73 +85,74 @@ export default function SellForm({ userId, campusId }: { userId: string; campusI
       </div>
 
       <div>
-        <label className={label}>Title</label>
-        <input name="title" required minLength={3} maxLength={100} className={input} />
+        <label htmlFor="title" className="field-label">Title</label>
+        <input id="title" name="title" required minLength={3} maxLength={100} className="field" />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className={label}>Price ($, 0 = free)</label>
-          <input name="price" type="number" min="0" max="10000" step="0.01" required className={input} />
+          <label htmlFor="price" className="field-label">Price in dollars (0 for free)</label>
+          <input id="price" name="price" type="number" min="0" max="10000" step="0.01" required className="field" />
         </div>
         <div>
-          <label className={label}>Condition</label>
-          <input name="condition" placeholder="e.g. Like new" className={input} />
+          <label htmlFor="condition" className="field-label">Condition</label>
+          <input id="condition" name="condition" placeholder="Like new" className="field" />
         </div>
       </div>
 
       {(category === "tickets" || category === "parking") && (
         <div>
-          <label className={label}>Event / game date</label>
-          <input name="event_date" type="date" required className={input} />
+          <label htmlFor="event_date" className="field-label">Event date</label>
+          <input id="event_date" name="event_date" type="date" required className="field" />
         </div>
       )}
       {category === "sublease" && (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className={label}>Lease starts</label>
-            <input name="lease_start" type="date" required className={input} />
+            <label htmlFor="lease_start" className="field-label">Lease starts</label>
+            <input id="lease_start" name="lease_start" type="date" required className="field" />
           </div>
           <div>
-            <label className={label}>Lease ends</label>
-            <input name="lease_end" type="date" required className={input} />
+            <label htmlFor="lease_end" className="field-label">Lease ends</label>
+            <input id="lease_end" name="lease_end" type="date" required className="field" />
           </div>
         </div>
       )}
 
       <div>
-        <label className={label}>Pickup / area</label>
-        <input name="location" placeholder="e.g. Centennial Campus, Wolf Village" className={input} />
+        <label htmlFor="location" className="field-label">Pickup spot or area</label>
+        <input id="location" name="location" placeholder="Student union" className="field" />
       </div>
 
       <div>
-        <label className={label}>Description</label>
-        <textarea name="description" rows={4} maxLength={2000} className={input} />
+        <label htmlFor="description" className="field-label">Description</label>
+        <textarea id="description" name="description" rows={4} maxLength={2000} className="field" />
       </div>
 
       <div>
-        <label className={label}>Photos (up to {MAX_PHOTOS})</label>
+        <label htmlFor="photos" className="field-label">Photos (up to {MAX_PHOTOS})</label>
         <input
+          id="photos"
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple
           onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, MAX_PHOTOS))}
-          className="text-sm"
+          className="w-full text-[0.9375rem] file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-sm file:border file:border-solid file:border-edge file:bg-transparent file:px-4 file:font-medium file:text-ink hover:file:bg-fill"
         />
-        {files.length > 0 && <p className="mt-1 text-xs text-neutral-500">{files.length} selected</p>}
+        {files.length > 0 && <p className="mt-2 text-sm text-soft">{files.length} selected</p>}
       </div>
 
       {(category === "tickets" || category === "parking" || category === "sublease") && (
-        <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
+        <p className="rounded-sm bg-leaf p-4 text-sm">
           Only list tickets, passes or leases you&apos;re allowed to transfer. Check your school&apos;s
           and landlord&apos;s rules first. Buyers should confirm the transfer before paying.
         </p>
       )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      <FormError>{error}</FormError>
       <button
         disabled={busy}
-        className="w-full rounded-lg bg-neutral-900 py-2.5 font-medium text-white disabled:opacity-60"
+        className="btn w-full"
       >
         {busy ? "Posting…" : "Post listing"}
       </button>
