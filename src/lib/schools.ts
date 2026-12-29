@@ -26,12 +26,19 @@ export function searchPattern(typed: string): string {
   return typed.trim().replace(/\s+/g, " ").replace(/[^\p{L}\p{N} ]/gu, "_");
 }
 
-/** Schools whose name contains the text, or whose web address starts with it. */
+/**
+ * Schools that were added automatically are named after their domain, and are left out: anyone can
+ * start a sign-up with a made-up .edu address, and those shouldn't fill the search results.
+ * They still show in the picker once they have a listing.
+ *
+ * Schools whose name contains the text, or whose web address starts with it.
+ */
 export async function searchSchools(typed: string): Promise<School[]> {
   const p = searchPattern(typed);
   const { data } = await createClient()
     .from("campuses")
     .select("id, name")
+    .not("name", "ilike", "%.edu")
     .or(`name.ilike.%${p}%,email_domain.ilike.${p}%`)
     .order("name")
     .limit(20);

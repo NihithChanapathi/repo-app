@@ -17,6 +17,8 @@ create policy "listings: active or own" on public.listings
   );
 
 create index if not exists listings_seller_idx on public.listings (seller_id);
+-- The photo policy below compares seller ids as text.
+create index if not exists listings_seller_text_idx on public.listings ((seller_id::text));
 
 -- ---------- 2. Profiles (display name and school) ----------
 -- Other schools' students are visible only when there's a reason: they have an active listing, or

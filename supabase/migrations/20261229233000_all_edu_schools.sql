@@ -8,7 +8,8 @@
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare
-  dom  text := lower(split_part(new.email, '@', 2));
+  -- Exactly one @ is allowed, so an odd address can't pass off another school's domain as its own.
+  dom  text := lower(substring(new.email from '^[^@]+@([^@]+)$'));
   root text := substring(dom from '([a-z0-9-]+\.edu)$');
   cid  text;
 begin
@@ -23,9 +24,17 @@ begin
    limit 1;
 
   if cid is null then
-    cid := left(root, -4); -- "example.edu" becomes "example"
+    -- Some colleges share a domain, like bates.ctc.edu and pierce.ctc.edu. A new one there gets
+    -- its own row (new.ctc.edu) instead of one row for everybody on ctc.edu.
+    if dom <> root and exists (
+      select 1 from public.campuses where right(email_domain, length(root) + 1) = '.' || root
+    ) then
+      root := substring(dom from '([a-z0-9-]+\.[a-z0-9-]+\.edu)$');
+    end if;
+    -- The id is the whole domain. Ids on the list below never contain a dot, so they can't clash.
+    cid := root;
     insert into public.campuses (id, name, email_domain) values (cid, root, root)
-    on conflict do nothing;
+    on conflict (email_domain) do nothing;
   end if;
 
   insert into public.profiles (id, campus_id, display_name)
@@ -46,7 +55,6 @@ insert into public.campuses (id, name, email_domain) values
   ('abcnash', 'American Baptist College', 'abcnash.edu'),
   ('abtech', 'Asheville-Buncombe Technical Community College', 'abtech.edu'),
   ('academyart', 'Academy of Art University', 'academyart.edu'),
-  ('ace-tamut', 'Texas A&M University-Texarkana', 'ace.tamut.edu'),
   ('acofi', 'Albertson College of Idaho', 'acofi.edu'),
   ('act', 'American College of Thessaloniki', 'act.edu'),
   ('actx', 'Amarillo College', 'actx.edu'),
@@ -91,7 +99,6 @@ insert into public.campuses (id, name, email_domain) values
   ('alpenacc', 'Alpena Community College', 'alpenacc.edu'),
   ('alphagroup', 'Alpha College of Engineering', 'alphagroup.edu'),
   ('alquds', 'Al-Quds University - The Arab University in Jerusalem', 'alquds.edu'),
-  ('alumnes-ub', 'University of Barcelona', 'alumnes.ub.edu'),
   ('alvernia', 'Alvernia University', 'alvernia.edu'),
   ('alverno', 'Alverno College', 'alverno.edu'),
   ('alvincollege', 'Alvin Community College', 'alvincollege.edu'),
@@ -327,7 +334,6 @@ insert into public.campuses (id, name, email_domain) values
   ('cameron', 'Cameron University', 'cameron.edu'),
   ('campbell', 'Campbell University', 'campbell.edu'),
   ('campbellsville', 'Campbellsville College', 'campbellsville.edu'),
-  ('campus-udg', 'University of Girona', 'campus.udg.edu'),
   ('canadacollege', 'Canada College', 'canadacollege.edu'),
   ('canisius', 'Canisius College', 'canisius.edu'),
   ('canyons', 'College of the Canyons', 'canyons.edu'),
@@ -436,6 +442,8 @@ insert into public.campuses (id, name, email_domain) values
   ('clarku', 'Clark University', 'clarku.edu'),
   ('clatsopcc', 'Clatsop Community College', 'clatsopcc.edu'),
   ('clayton', 'Clayton State College', 'clayton.edu'),
+  ('clcillinois', 'College of Lake County', 'clcillinois.edu'),
+  ('clcmn', 'Central Lakes College-Brainerd', 'clcmn.edu'),
   ('clemson', 'Clemson University', 'clemson.edu'),
   ('clevelandcc', 'Cleveland Community College', 'clevelandcc.edu'),
   ('clevelandstatecc', 'Cleveland State Community College', 'clevelandstatecc.edu'),
@@ -523,7 +531,6 @@ insert into public.campuses (id, name, email_domain) values
   ('crc-losrios', 'Cosumnes River College', 'crc.losrios.edu'),
   ('creighton', 'Creighton University', 'creighton.edu'),
   ('crowder', 'Crowder College', 'crowder.edu'),
-  ('cs-sunysb', 'State University of New York at Stony Brook', 'cs.sunysb.edu'),
   ('csbsju', 'College of Saint Benedict', 'csbsju.edu'),
   ('csc', 'Chadron State College', 'csc.edu'),
   ('cscc', 'Columbus State Community College', 'cscc.edu'),
@@ -566,6 +573,7 @@ insert into public.campuses (id, name, email_domain) values
   ('cubu', 'China USA Business University', 'cubu.edu'),
   ('cuc', 'Columbia Union College', 'cuc.edu'),
   ('cuea', 'Catholic University of Eastern Africa', 'cuea.edu'),
+  ('cuesta', 'Cuesta College', 'cuesta.edu'),
   ('cuhupr-clu', 'Universidad de Puerto Rico, Humacao', 'cuhupr.clu.edu'),
   ('cuny', 'City University of New York', 'cuny.edu'),
   ('cup', 'California University of Pennsylvania', 'cup.edu'),
@@ -654,6 +662,7 @@ insert into public.campuses (id, name, email_domain) values
   ('dwc-legazpi', 'Divine Word College of Legazpi', 'dwc-legazpi.edu'),
   ('dwu', 'Dakota Wesleyan University', 'dwu.edu'),
   ('eac', 'Eastern Arizona College', 'eac.edu'),
+  ('eacc', 'East Arkansas Community College', 'eacc.edu'),
   ('eada', 'Eada Business School Barcelona', 'eada.edu'),
   ('earlham', 'Earlham College', 'earlham.edu'),
   ('eastcentral', 'East Central College', 'eastcentral.edu'),
@@ -691,9 +700,6 @@ insert into public.campuses (id, name, email_domain) values
   ('elmhurst', 'Elmhurst College', 'elmhurst.edu'),
   ('elms', 'Elms College', 'elms.edu'),
   ('elon', 'Elon University', 'elon.edu'),
-  ('email-uagm', 'Universidad Ana G. Méndez', 'email.uagm.edu'),
-  ('email-uophx', 'University of Phoenix', 'email.uophx.edu'),
-  ('email-uscupstate', 'University of South Carolina Upstate', 'email.uscupstate.edu'),
   ('emcc', 'Eastern Maine Community College', 'emcc.edu'),
   ('emerson', 'Emerson College', 'emerson.edu'),
   ('emich', 'Eastern Michigan University', 'emich.edu'),
@@ -735,7 +741,6 @@ insert into public.campuses (id, name, email_domain) values
   ('ewc-wy', 'Eastern Wyoming College', 'ewc.wy.edu'),
   ('ewu', 'Eastern Washington University', 'ewu.edu'),
   ('ewubd', 'East West University', 'ewubd.edu'),
-  ('exed-solvay', 'Solvay Brussels School Economics & Management', 'exed.solvay.edu'),
   ('fae', 'FAE Business School - Faculdade de Administração e Economia', 'fae.edu'),
   ('fairfield', 'Fairfield University', 'fairfield.edu'),
   ('fairmontstate', 'Fairmont State College', 'fairmontstate.edu'),
@@ -747,6 +752,7 @@ insert into public.campuses (id, name, email_domain) values
   ('faytechcc', 'Fayetteville Technical Community College', 'faytechcc.edu'),
   ('fc', 'Franklin College Switzerland', 'fc.edu'),
   ('fdltcc', 'Fond du Lac Tribal and Community College', 'fdltcc.edu'),
+  ('fdtc', 'Florence-Darlington Technical College', 'fdtc.edu'),
   ('fdu', 'Fairleigh Dickinson University', 'fdu.edu'),
   ('ferris', 'Ferris State University', 'ferris.edu'),
   ('fgcu', 'Florida Gulf Coast University', 'fgcu.edu'),
@@ -764,6 +770,7 @@ insert into public.campuses (id, name, email_domain) values
   ('fletcher', 'L E Fletcher Technical Community College', 'fletcher.edu'),
   ('floridapoly', 'Florida Polytechnic University', 'floridapoly.edu'),
   ('flsouthern', 'Florida Southern College', 'flsouthern.edu'),
+  ('fmarion', 'Francis Marion University', 'fmarion.edu'),
   ('fmcc', 'Fulton-Montgomery Community College', 'fmcc.edu'),
   ('fmuniv', 'Florida Memorial University', 'fmuniv.edu'),
   ('fontbonne', 'Fontbonne College', 'fontbonne.edu'),
@@ -791,7 +798,6 @@ insert into public.campuses (id, name, email_domain) values
   ('frostburg', 'Frostburg State University', 'frostburg.edu'),
   ('fsc', 'Fitchburg State College', 'fsc.edu'),
   ('fscj', 'Florida State College at Jacksonville', 'fscj.edu'),
-  ('fsl-cs-sunysb', 'State University of New York at Stony Brook', 'fsl.cs.sunysb.edu'),
   ('fsu', 'Florida State University', 'fsu.edu'),
   ('fsw', 'Florida SouthWestern State College', 'fsw.edu'),
   ('fullcoll', 'Fullerton College', 'fullcoll.edu'),
@@ -802,7 +808,6 @@ insert into public.campuses (id, name, email_domain) values
   ('fvcc', 'Flathead Valley Community College', 'fvcc.edu'),
   ('fvsu', 'Fort Valley State University', 'fvsu.edu'),
   ('fvtc', 'Fox Valley Technical College', 'fvtc.edu'),
-  ('g-fmarion', 'Francis Marion University', 'g.fmarion.edu'),
   ('gac', 'Gustavus Adolphus College', 'gac.edu'),
   ('gadsdenstate', 'Gadsden State Community College', 'gadsdenstate.edu'),
   ('gadsenstate', 'Gasden State Community College', 'gadsenstate.edu'),
@@ -1193,7 +1198,6 @@ insert into public.campuses (id, name, email_domain) values
   ('llcc', 'Lincoln Land Community College', 'llcc.edu'),
   ('lltc', 'Leech Lake Tribal College', 'lltc.edu'),
   ('llu', 'Loma Linda University', 'llu.edu'),
-  ('lmc-cs-sunysb', 'State University of New York at Stony Brook', 'lmc.cs.sunysb.edu'),
   ('lmu', 'Loyola Marymount University', 'lmu.edu'),
   ('lmunet', 'Lincoln Memorial University', 'lmunet.edu'),
   ('lnipe', 'Lakshmibai National Institute of Physical Education', 'lnipe.edu'),
@@ -1406,6 +1410,7 @@ insert into public.campuses (id, name, email_domain) values
   ('mtc', 'Marion Technical College', 'mtc.edu'),
   ('mtech', 'Montana Tech', 'mtech.edu'),
   ('mtholyoke', 'Mount Holyoke College', 'mtholyoke.edu'),
+  ('mticollege', 'MTI College', 'mticollege.edu'),
   ('mtsac', 'Mt. San Antonio College', 'mtsac.edu'),
   ('mtsu', 'Middle Tennessee State University', 'mtsu.edu'),
   ('mtu', 'Michigan Technological University', 'mtu.edu'),
@@ -1425,7 +1430,6 @@ insert into public.campuses (id, name, email_domain) values
   ('mwsc', 'Missouri Western State College', 'mwsc.edu'),
   ('mwsu', 'Midwestern State University', 'mwsu.edu'),
   ('mxcc-commnet', 'Middlesex Community College', 'mxcc.commnet.edu'),
-  ('my-sta-uwi', 'University of the West Indies St. Augustine', 'my.sta.uwi.edu'),
   ('mybrcc', 'Baton Rouge Community College', 'mybrcc.edu'),
   ('na', 'North American University', 'na.edu'),
   ('nacc', 'Northeast Alabama Community College', 'nacc.edu'),
@@ -1577,10 +1581,12 @@ insert into public.campuses (id, name, email_domain) values
   ('ohlone', 'Ohlone College', 'ohlone.edu'),
   ('ohsu', 'Oregon Health Sciences University', 'ohsu.edu'),
   ('oit', 'Oregon Institute of Technology', 'oit.edu'),
+  ('ojc', 'Otero Junior College', 'ojc.edu'),
   ('okbu', 'Oklahoma Baptist University', 'okbu.edu'),
   ('okcu', 'Oklahoma City University', 'okcu.edu'),
   ('okstate', 'Oklahoma State University', 'okstate.edu'),
   ('olemiss', 'University of Mississippi', 'olemiss.edu'),
+  ('olin', 'Olin College of Engineering', 'olin.edu'),
   ('olivet', 'Olivet Nazarene University', 'olivet.edu'),
   ('olivetcollege', 'The University of Olivet', 'olivetcollege.edu'),
   ('ollusa', 'Our Lady of the Lake University', 'ollusa.edu'),
@@ -1788,7 +1794,6 @@ insert into public.campuses (id, name, email_domain) values
   ('rwu', 'Roger Williams University', 'rwu.edu'),
   ('sabanciuniv', 'Sabanci University', 'sabanciuniv.edu'),
   ('sac', 'Santa Ana College', 'sac.edu'),
-  ('sacramento-mticollege', 'MTI College', 'sacramento.mticollege.edu'),
   ('sacredheart', 'Sacred Heart University', 'sacredheart.edu'),
   ('saddleback', 'Saddleback College', 'saddleback.edu'),
   ('sagchip', 'Saginaw Chippewa Tribal College', 'sagchip.edu'),
@@ -1939,6 +1944,7 @@ insert into public.campuses (id, name, email_domain) values
   ('sofia', 'Sofia University', 'sofia.edu'),
   ('solacc', 'South Louisiana Community College', 'solacc.edu'),
   ('solano', 'Solano Community College', 'solano.edu'),
+  ('solvay', 'Solvay Brussels School Economics & Management', 'solvay.edu'),
   ('somaiya', 'Somaiya Vidyavihar', 'somaiya.edu'),
   ('somerset-kctcs', 'Somerset Community College', 'somerset.kctcs.edu'),
   ('sonoma', 'Sonoma State University', 'sonoma.edu'),
@@ -2017,7 +2023,6 @@ insert into public.campuses (id, name, email_domain) values
   ('stthom', 'University of Saint Thomas (TX)', 'stthom.edu'),
   ('stthomas', 'University of Saint Thomas (MN)', 'stthomas.edu'),
   ('stu', 'St. Thomas University (FL)', 'stu.edu'),
-  ('students-olin', 'Olin College of Engineering', 'students.olin.edu'),
   ('stvincent', 'Saint Vincent College', 'stvincent.edu'),
   ('su', 'Shenandoah University', 'su.edu'),
   ('suagm', 'Sistema Universitario Ana G. Méndez', 'suagm.edu'),
@@ -2027,6 +2032,7 @@ insert into public.campuses (id, name, email_domain) values
   ('sulross', 'Sul Ross State University', 'sulross.edu'),
   ('summitunivofla', 'Summit University of Louisiana', 'summitunivofla.edu'),
   ('suno', 'Southern University at New Orleans', 'suno.edu'),
+  ('sunyacc', 'Adirondack Community College', 'sunyacc.edu'),
   ('sunybroome', 'SUNY Broome Community College', 'sunybroome.edu'),
   ('sunycentral', 'State University of New York System', 'sunycentral.edu'),
   ('sunycgcc', 'Columbia-Greene Community College', 'sunycgcc.edu'),
@@ -2039,7 +2045,9 @@ insert into public.campuses (id, name, email_domain) values
   ('sunyorange', 'Orange County Community College', 'sunyorange.edu'),
   ('sunyrockland', 'Rockland Community College', 'sunyrockland.edu'),
   ('sunysccc', 'Schenectady County Community College', 'sunysccc.edu'),
+  ('sunysuffolk', 'Suffolk County Community College', 'sunysuffolk.edu'),
   ('sunysullivan', 'Sullivan County Community College', 'sunysullivan.edu'),
+  ('sunyulster', 'Ulster County Community College', 'sunyulster.edu'),
   ('sunywcc', 'SUNY Westchester Community College', 'sunywcc.edu'),
   ('surry', 'Surry Community College', 'surry.edu'),
   ('suscc', 'Southern Union State Community College', 'suscc.edu'),
@@ -2076,6 +2084,7 @@ insert into public.campuses (id, name, email_domain) values
   ('tamuc', 'Texas A&M University - Commerce', 'tamuc.edu'),
   ('tamucc', 'Texas A&M University - Corpus Christi', 'tamucc.edu'),
   ('tamuk', 'Texas A&M University - Kingsville', 'tamuk.edu'),
+  ('tamut', 'Texas A&M University-Texarkana', 'tamut.edu'),
   ('tarleton', 'Tarleton State University', 'tarleton.edu'),
   ('tayloru', 'Taylor University', 'tayloru.edu'),
   ('tbs', 'Toronto Baptist Seminary and Bible College', 'tbs.edu'),
@@ -2103,6 +2112,7 @@ insert into public.campuses (id, name, email_domain) values
   ('tiffin', 'Tiffin University', 'tiffin.edu'),
   ('tilburguniversity', 'Tilburg University', 'tilburguniversity.edu'),
   ('tiss', 'Tata Institute of Social Sciences', 'tiss.edu'),
+  ('tjc', 'Tyler Junior College', 'tjc.edu'),
   ('tju', 'Thomas Jefferson University', 'tju.edu'),
   ('tmcc', 'Truckee Meadows Community College', 'tmcc.edu'),
   ('tncc', 'Thomas Nelson Community College', 'tncc.edu'),
@@ -2156,6 +2166,7 @@ insert into public.campuses (id, name, email_domain) values
   ('uaccm', 'University of Arkansas Community College-Morrilton', 'uaccm.edu'),
   ('uaf', 'University of Alaska - Fairbanks', 'uaf.edu'),
   ('uafs', 'University of Arkansas - Fort Smith', 'uafs.edu'),
+  ('uagm', 'Universidad Ana G. Méndez', 'uagm.edu'),
   ('uah', 'University of Alabama at Huntsville', 'uah.edu'),
   ('uakron', 'University of Akron', 'uakron.edu'),
   ('ualr', 'University of Arkansas - Little Rock', 'ualr.edu'),
@@ -2167,6 +2178,7 @@ insert into public.campuses (id, name, email_domain) values
   ('uark', 'University of Arkansas - Fayetteville', 'uark.edu'),
   ('uasys', 'University of Arkansas System eVersity', 'uasys.edu'),
   ('uat', 'University of Advancing Technology', 'uat.edu'),
+  ('ub', 'University of Barcelona', 'ub.edu'),
   ('ubaguio', 'University of Baguio', 'ubaguio.edu'),
   ('ubalt', 'University of Baltimore', 'ubalt.edu'),
   ('ubi', 'United Business Institute', 'ubi.edu'),
@@ -2201,6 +2213,7 @@ insert into public.campuses (id, name, email_domain) values
   ('udayton', 'University of Dayton', 'udayton.edu'),
   ('udc', 'University of the District of Columbia', 'udc.edu'),
   ('udel', 'University of Delaware', 'udel.edu'),
+  ('udg', 'University of Girona', 'udg.edu'),
   ('udi', 'Universidad del Istmo', 'udi.edu'),
   ('udmercy', 'University of Detroit Mercy', 'udmercy.edu'),
   ('udo', 'Technische Universität Dortmund', 'udo.edu'),
@@ -2291,6 +2304,7 @@ insert into public.campuses (id, name, email_domain) values
   ('uog', 'University of Guam', 'uog.edu'),
   ('uop', 'University of the Pacific', 'uop.edu'),
   ('uopeople', 'University of the People', 'uopeople.edu'),
+  ('uophx', 'University of Phoenix', 'uophx.edu'),
   ('uor', 'University of Redlands', 'uor.edu'),
   ('uoregon', 'University of Oregon', 'uoregon.edu'),
   ('up', 'University of Portland', 'up.edu'),
@@ -2330,6 +2344,7 @@ insert into public.campuses (id, name, email_domain) values
   ('usca', 'University of South Carolina - Aiken', 'usca.edu'),
   ('uscb', 'University of South Carolina, Beaufort', 'uscb.edu'),
   ('uscga', 'United States Coast Guard Academy', 'uscga.edu'),
+  ('uscupstate', 'University of South Carolina Upstate', 'uscupstate.edu'),
   ('usd', 'University of South Dakota', 'usd.edu'),
   ('usf', 'University of South Florida', 'usf.edu'),
   ('usfca', 'University of San Francisco', 'usfca.edu'),
@@ -2568,16 +2583,6 @@ insert into public.campuses (id, name, email_domain) values
   ('wwcc', 'Walla Walla Community College', 'wwcc.edu'),
   ('wwcc-wy', 'Western Wyoming Community College', 'wwcc.wy.edu'),
   ('wwu', 'Western Washington University', 'wwu.edu'),
-  ('www-clcillinois', 'College of Lake County', 'www.clcillinois.edu'),
-  ('www-clcmn', 'Central Lakes College-Brainerd', 'www.clcmn.edu'),
-  ('www-cuesta', 'Cuesta College', 'www.cuesta.edu'),
-  ('www-eacc', 'East Arkansas Community College', 'www.eacc.edu'),
-  ('www-fdtc', 'Florence-Darlington Technical College', 'www.fdtc.edu'),
-  ('www-ojc', 'Otero Junior College', 'www.ojc.edu'),
-  ('www-sunyacc', 'Adirondack Community College', 'www.sunyacc.edu'),
-  ('www-sunyulster', 'Ulster County Community College', 'www.sunyulster.edu'),
-  ('www-tjc', 'Tyler Junior College', 'www.tjc.edu'),
-  ('www3-sunysuffolk', 'Suffolk County Community College', 'www3.sunysuffolk.edu'),
   ('xavier', 'Xavier University', 'xavier.edu'),
   ('xula', 'Xavier University of Louisiana', 'xula.edu'),
   ('yale', 'Yale University', 'yale.edu'),
