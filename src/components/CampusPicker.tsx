@@ -6,7 +6,7 @@ import { searchSchools, type School } from "@/lib/schools";
 
 export type { School };
 
-/** The school name in the browse heading. Opens a list for switching to another school. */
+/** The browse heading. The school name in it opens a list for switching to another school. */
 export default function CampusPicker({
   label,
   current,
@@ -25,6 +25,7 @@ export default function CampusPicker({
   q?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const [text, setText] = useState("");
   const [results, setResults] = useState<{ for: string; schools: School[] } | null>(null);
@@ -70,35 +71,40 @@ export default function CampusPicker({
 
   return (
     <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => {
-          setText("");
-          dialog.current?.showModal();
-        }}
-        className="group inline text-left text-accent underline decoration-edge decoration-1 underline-offset-[0.18em] hover:decoration-current"
-      >
-        {label}
-        <svg
-          viewBox="0 0 12 12"
-          aria-hidden="true"
-          className="ml-[0.3em] inline-block size-[0.42em] align-middle"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
+      <h1 className="display text-[2rem] leading-tight sm:text-[2.5rem]">
+        For sale at{" "}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => {
+            setText("");
+            dialog.current?.showModal();
+            // Not on phones, where the keyboard would cover the list.
+            if (matchMedia("(pointer: fine)").matches) search.current?.focus();
+          }}
+          className="group inline text-left text-accent underline decoration-edge decoration-1 underline-offset-[0.18em] hover:decoration-current"
         >
-          <path d="M1.5 4 6 8.5 10.5 4" />
-        </svg>
-        <span className="sr-only">, change school</span>
-      </button>
+          {label}
+          <svg
+            viewBox="0 0 12 12"
+            aria-hidden="true"
+            className="ml-[0.3em] inline-block size-[0.42em] align-middle"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M1.5 4 6 8.5 10.5 4" />
+          </svg>
+          <span className="sr-only">, change school</span>
+        </button>
+      </h1>
 
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
         // Clicking the dark area outside the panel closes it.
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-        className="picker m-auto w-[min(28rem,calc(100vw-2rem))] rounded-md bg-field p-0 text-base font-normal tracking-normal text-ink backdrop:bg-ink/45"
+        className="picker m-auto w-[min(28rem,calc(100vw-2rem))] rounded-md bg-field p-0 text-ink backdrop:bg-ink/45"
       >
         <div className="flex max-h-[min(36rem,80dvh)] flex-col p-4">
           <div className="flex items-center justify-between gap-4 pl-3">
@@ -110,6 +116,7 @@ export default function CampusPicker({
             </button>
           </div>
           <input
+            ref={search}
             type="search"
             value={text}
             onChange={(e) => setText(e.target.value)}

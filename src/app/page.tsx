@@ -1,8 +1,11 @@
+import { ViewTransition } from "react";
+import Form from "next/form";
 import Link from "next/link";
 import { CATEGORIES } from "@/config/app";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import CampusPicker, { type School } from "@/components/CampusPicker";
+import Landing from "@/components/landing/Landing";
 import ListingCard, { type ListingSummary } from "@/components/ListingCard";
 import { resolveImageUrls, signListingImages } from "@/lib/listing-images";
 
@@ -61,9 +64,15 @@ export default async function Home({
   }));
 
   const tab = (active: boolean) =>
-    `-mb-px whitespace-nowrap border-b-2 pb-3 -outline-offset-2 ${
-      active ? "border-accent font-medium text-accent" : "border-transparent text-soft hover:text-ink"
+    `relative -mb-px whitespace-nowrap pb-3.5 -outline-offset-2 ${
+      active ? "font-medium text-accent" : "text-soft hover:text-ink"
     }`;
+  // One underline shared by the tabs, so it slides to the one you pick.
+  const underline = (
+    <ViewTransition name="tab-line" share="tab-line" default="none">
+      <span className="absolute inset-x-0 bottom-0 h-0.5 bg-accent" />
+    </ViewTransition>
+  );
   const campusParam = showAll ? "all" : atHome ? undefined : campus?.id;
   const categoryHref = (id?: string) => {
     const params = new URLSearchParams();
@@ -76,18 +85,15 @@ export default async function Home({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-        <h1 className="text-[2rem] leading-tight font-medium sm:text-[2.5rem]">
-          For sale at{" "}
-          <CampusPicker
-            label={showAll ? "all schools" : (campus?.name ?? "your school")}
-            current={showAll ? "all" : campus?.id}
-            home={home}
-            active={(active ?? []) as (School & { listings: number })[]}
-            category={category}
-            q={q}
-          />
-        </h1>
-        <form role="search" className="w-full sm:w-80">
+        <CampusPicker
+          label={showAll ? "all schools" : (campus?.name ?? "your school")}
+          current={showAll ? "all" : campus?.id}
+          home={home}
+          active={(active ?? []) as (School & { listings: number })[]}
+          category={category}
+          q={q}
+        />
+        <Form action="/" role="search" className="w-full sm:w-80">
           <input
             name="q"
             type="search"
@@ -98,7 +104,7 @@ export default async function Home({
           />
           {category && <input type="hidden" name="category" value={category} />}
           {campusParam && <input type="hidden" name="campus" value={campusParam} />}
-        </form>
+        </Form>
       </div>
 
       <nav
@@ -107,6 +113,7 @@ export default async function Home({
       >
         <Link href={categoryHref()} aria-current={!category ? "page" : undefined} className={tab(!category)}>
           All
+          {!category && underline}
         </Link>
         {CATEGORIES.map((c) => (
           <Link
@@ -116,78 +123,47 @@ export default async function Home({
             className={tab(category === c.id)}
           >
             {c.label}
+            {category === c.id && underline}
           </Link>
         ))}
       </nav>
 
-      {listings.length > 0 ? (
-        <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-4">
-          {listings.map((l) => (
-            <ListingCard key={l.id} l={l} />
-          ))}
+      {/* A new key for each school, category or search, so the old results fade into the new ones. */}
+      <ViewTransition key={`${campusParam}|${category}|${q}`} enter="swap" exit="swap" default="none">
+        <div>
+          {listings.length > 0 ? (
+            <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-4">
+              {listings.map((l) => (
+                <ListingCard key={l.id} l={l} />
+              ))}
+            </div>
+          ) : q || category ? (
+            <div className="py-16">
+              <p className="text-xl font-medium">No listings match.</p>
+              <p className="mt-1 text-soft">Try another word or category.</p>
+              <Link href={campusParam ? `/?campus=${campusParam}` : "/"} className="btn btn-quiet mt-6">
+                Clear search
+              </Link>
+            </div>
+          ) : !atHome ? (
+            <div className="py-16">
+              <p className="text-xl font-medium">Nothing for sale here yet.</p>
+              <p className="mt-1 text-soft">Try another school, or go back to yours.</p>
+              <Link href="/" className="btn btn-quiet mt-6">
+                Back to {home?.name ?? "your school"}
+              </Link>
+            </div>
+          ) : (
+            <div className="py-16">
+              <p className="text-xl font-medium">Nothing for sale yet.</p>
+              <p className="mt-1 text-soft">Post something and be the first.</p>
+              <Link href="/sell" className="btn mt-6">
+                Post a listing
+              </Link>
+            </div>
+          )}
         </div>
-      ) : q || category ? (
-        <div className="py-16">
-          <p className="text-xl font-medium">No listings match.</p>
-          <p className="mt-1 text-soft">Try another word or category.</p>
-          <Link href={campusParam ? `/?campus=${campusParam}` : "/"} className="btn btn-quiet mt-6">
-            Clear search
-          </Link>
-        </div>
-      ) : !atHome ? (
-        <div className="py-16">
-          <p className="text-xl font-medium">Nothing for sale here yet.</p>
-          <p className="mt-1 text-soft">Try another school, or go back to yours.</p>
-          <Link href="/" className="btn btn-quiet mt-6">
-            Back to {home?.name ?? "your school"}
-          </Link>
-        </div>
-      ) : (
-        <div className="py-16">
-          <p className="text-xl font-medium">Nothing for sale yet.</p>
-          <p className="mt-1 text-soft">Post something and be the first.</p>
-          <Link href="/sell" className="btn mt-6">
-            Post a listing
-          </Link>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Landing() {
-  const facts = [
-    ["School email required", "Any .edu address works, at any school."],
-    ["Your school first", "See what’s for sale at yours, then look around other schools."],
-    ["Meet on campus", "Message the seller, then pick a public spot to meet."],
-  ];
-  return (
-    <div className="flex flex-1 flex-col">
-      <section className="my-auto py-10 sm:py-14">
-        <h1 className="max-w-[11em] text-[clamp(2.875rem,8.2vw,7rem)] leading-[0.98] font-medium tracking-[-0.05em] text-accent">
-          Buy and sell with students at your school.
-        </h1>
-        <p className="mt-6 max-w-[30em] text-[1.0625rem] text-soft sm:text-[1.1875rem]">
-          Dorm furniture, game tickets, parking passes and subleases, sold by people you can meet
-          between classes.
-        </p>
-        <div className="mt-8 flex items-center gap-6">
-          <Link href="/signup" className="btn">
-            Create account
-          </Link>
-          <Link href="/login" className="text-link">
-            Sign in
-          </Link>
-        </div>
-      </section>
-      <section aria-label="How it works" className="grid gap-6 pb-6 sm:grid-cols-3 sm:gap-12">
-        {facts.map(([title, text]) => (
-          <div key={title}>
-            <h2 className="text-[1.0625rem] font-semibold">{title}</h2>
-            <p className="mt-1 max-w-[32ch] text-soft">{text}</p>
-          </div>
-        ))}
-      </section>
+      </ViewTransition>
     </div>
   );
 }
@@ -195,7 +171,7 @@ function Landing() {
 function SetupNotice() {
   return (
     <div className="mx-auto max-w-xl rounded-sm bg-fill p-6 text-[0.9375rem]">
-      <h1 className="text-xl font-medium">Almost there: connect Supabase</h1>
+      <h1 className="text-xl display">Almost there: connect Supabase</h1>
       <ol className="mt-3 list-decimal space-y-1 pl-5">
         <li>Create a free project at supabase.com.</li>
         <li>Run <code>supabase db push</code> to apply the database migrations.</li>

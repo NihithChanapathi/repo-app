@@ -37,7 +37,7 @@ export default async function MessagesPage() {
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <h1 className="text-[2rem] leading-tight font-medium sm:text-[2.375rem]">Messages</h1>
+      <h1 className="text-[2rem] leading-tight display sm:text-[2.375rem]">Messages</h1>
       {rows.length === 0 ? (
         <p className="mt-4 text-soft">
           No conversations yet. Open a listing and tap “Message seller”.
@@ -49,7 +49,7 @@ export default async function MessagesPage() {
             const thumb = resolveImageUrls(c.listing?.images?.slice(0, 1), signed)[0];
             return (
               <li key={c.id}>
-                <Link href={`/messages/${c.id}`} className="group flex items-center gap-4 py-4">
+                <Link href={`/messages/${c.id}`} transitionTypes={["nav-forward"]} className="group flex items-center gap-4 py-4">
                   <div className="h-14 w-14 shrink-0 overflow-hidden bg-fill">
                     {thumb && (
                       <img src={thumb} alt="" className="h-full w-full object-cover" />

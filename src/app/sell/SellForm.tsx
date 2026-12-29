@@ -91,8 +91,8 @@ export default function SellForm({ userId, campusId }: { userId: string; campusI
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label htmlFor="price" className="field-label">Price in dollars (0 for free)</label>
-          <input id="price" name="price" type="number" min="0" max="10000" step="0.01" required className="field" />
+          <label htmlFor="price" className="field-label">Price in dollars</label>
+          <input id="price" name="price" type="number" min="0" max="10000" step="0.01" required placeholder="0 if free" className="field" />
         </div>
         <div>
           <label htmlFor="condition" className="field-label">Condition</label>

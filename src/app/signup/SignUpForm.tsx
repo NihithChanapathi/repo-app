@@ -17,7 +17,13 @@ import { useSessionRedirect } from "@/lib/use-session-redirect";
 
 type Errors = { name?: string; email?: string; password?: string; form?: string };
 
-export default function SignUpForm({ next }: { next: string }) {
+export default function SignUpForm({
+  next,
+  headingLevel,
+}: {
+  next: string;
+  headingLevel?: "h1" | "h2";
+}) {
   const goTo = useSessionRedirect();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -75,6 +81,7 @@ export default function SignUpForm({ next }: { next: string }) {
   if (step === "sent") {
     return (
       <CheckEmail
+        headingLevel={headingLevel}
         email={address}
         onCode={async (code) => {
           const { problem, needsSetup } = await confirmSignupCode(createClient(), {
@@ -113,6 +120,7 @@ export default function SignUpForm({ next }: { next: string }) {
   return (
     <AuthShell
       title="Create your account"
+      headingLevel={headingLevel}
       intro="Use your school email. Any address ending in .edu works."
     >
       <form onSubmit={onSubmit} noValidate className="mt-8 space-y-4">

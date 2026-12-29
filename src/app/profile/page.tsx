@@ -25,7 +25,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-[25rem] pt-6 pb-16 sm:pt-10">
-      <h1 className="text-[2rem] leading-tight font-medium sm:text-[2.375rem]">Your profile</h1>
+      <h1 className="text-[2rem] leading-tight display sm:text-[2.375rem]">Your profile</h1>
       <dl className="mt-6 divide-y divide-line border-y border-line text-[0.9375rem]">
         <div className="flex justify-between gap-6 py-3">
           <dt className="text-soft">Email</dt>

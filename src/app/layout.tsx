@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk } from "next/font/google";
+import { Hanken_Grotesk, Newsreader } from "next/font/google";
 import "./globals.css";
 import { APP_NAME, APP_TAGLINE, BRAND_COLORS } from "@/config/app";
 import Header from "@/components/Header";
@@ -7,6 +7,7 @@ import { SITE_URL } from "@/lib/site";
 
 // Downloaded at build time and served from our own domain.
 const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" });
+const newsreader = Newsreader({ subsets: ["latin"], axes: ["opsz"], variable: "--font-newsreader" });
 
 // Everything depends on the signed-in student, so always render on request.
 export const dynamic = "force-dynamic";
@@ -34,8 +35,8 @@ export const viewport: Viewport = { themeColor: BRAND_COLORS.paper, width: "devi
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${hanken.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">
+    <html lang="en" className={`${hanken.variable} ${newsreader.variable} h-full overflow-x-clip antialiased`}>
+      <body className="flex min-h-full flex-col overflow-x-clip font-sans">
         <Header />
         <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-5 py-6 sm:px-8">{children}</main>
         <footer className="mx-auto w-full max-w-[1200px] px-5 py-8 text-sm text-soft sm:px-8">
