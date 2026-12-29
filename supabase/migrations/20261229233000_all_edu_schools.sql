@@ -18,9 +18,16 @@ begin
   end if;
 
   -- The longest match wins, so hunter.cuny.edu is Hunter College and not all of CUNY.
-  select id into cid from public.campuses
-   where dom = email_domain or right(dom, length(email_domain) + 1) = '.' || email_domain
-   order by length(email_domain) desc
+  -- Exception: a row added automatically for a shared domain (ctc.edu, see below) only matches that
+  -- exact address, so one sign-up there can't pull in every college under it. Automatic rows are
+  -- the ones named after their domain, so don't rename a shared one.
+  select c.id into cid from public.campuses c
+   where dom = c.email_domain
+      or (right(dom, length(c.email_domain) + 1) = '.' || c.email_domain
+          and not (c.name = c.email_domain and exists (
+            select 1 from public.campuses k
+             where right(k.email_domain, length(c.email_domain) + 1) = '.' || c.email_domain)))
+   order by length(c.email_domain) desc
    limit 1;
 
   if cid is null then
@@ -34,7 +41,7 @@ begin
     -- The id is the whole domain. Ids on the list below never contain a dot, so they can't clash.
     cid := root;
     insert into public.campuses (id, name, email_domain) values (cid, root, root)
-    on conflict (email_domain) do nothing;
+    on conflict do nothing; -- someone else from the same school signed up at the same moment
   end if;
 
   insert into public.profiles (id, campus_id, display_name)
