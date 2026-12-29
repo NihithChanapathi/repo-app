@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { formatPrice, timeAgo } from "@/lib/format";
 
@@ -16,14 +17,16 @@ export type ListingSummary = {
 
 export default function ListingCard({ l }: { l: ListingSummary }) {
   return (
-    <Link href={`/listings/${l.id}`} className="group block min-w-0">
-      <div className="aspect-square overflow-hidden bg-fill">
-        {l.images[0] ? (
-          <img src={l.images[0]} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full items-center justify-center text-sm text-soft">No photo</div>
-        )}
-      </div>
+    <Link href={`/listings/${l.id}`} transitionTypes={["nav-forward"]} className="listing-card group block min-w-0">
+      <ViewTransition name={`photo-${l.id}`} share="photo" default="none">
+        <div className="aspect-square overflow-hidden bg-fill">
+          {l.images[0] ? (
+            <img src={l.images[0]} alt="" className="listing-photo h-full w-full object-cover" />
+          ) : (
+            <div className="flex h-full items-center justify-center text-sm text-soft">No photo</div>
+          )}
+        </div>
+      </ViewTransition>
       <div className="mt-2.5 justify-between gap-3 font-medium sm:flex">
         <div className="line-clamp-2 min-w-0 wrap-anywhere underline-offset-4 group-hover:underline sm:line-clamp-1">
           {l.title}

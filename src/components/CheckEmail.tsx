@@ -13,12 +13,14 @@ export default function CheckEmail({
   email,
   onCode,
   onResend,
+  headingLevel,
   children,
 }: {
   email: string;
   /** Checks the code and moves on. Returns a message to show if that fails. */
   onCode: (code: string) => Promise<string | null>;
   onResend: () => Promise<Result>;
+  headingLevel?: "h1" | "h2";
   children?: React.ReactNode;
 }) {
   const [code, setCode] = useState("");
@@ -55,6 +57,7 @@ export default function CheckEmail({
   return (
     <AuthShell
       title="Check your email"
+      headingLevel={headingLevel}
       intro={
         <>
           We sent a {usesCode ? "code" : "link"} to{" "}

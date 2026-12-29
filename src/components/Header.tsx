@@ -15,12 +15,12 @@ export default async function Header() {
 
   const link = "py-2 underline-offset-4 hover:underline";
   return (
-    <header className="sticky top-0 z-10 bg-paper">
+    <header className="site-header sticky top-0 z-10 bg-paper">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center px-5 sm:h-[76px] sm:px-8">
         <Link
           href="/"
           translate="no"
-          className="text-[1.4375rem] font-semibold tracking-[-0.04em] text-accent"
+          className="display text-[1.75rem] text-accent"
         >
           {APP_NAME}
         </Link>

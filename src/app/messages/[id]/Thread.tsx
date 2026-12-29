@@ -16,6 +16,8 @@ export default function Thread({
   initial: Msg[];
 }) {
   const [messages, setMessages] = useState<Msg[]>(initial);
+  // Only messages that arrive while the chat is open animate in.
+  const [opened] = useState(() => new Set(initial.map((m) => m.id)));
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -82,8 +84,8 @@ export default function Thread({
             <div
               key={m.id}
               className={`max-w-[80%] rounded-lg px-3.5 py-2 whitespace-pre-wrap wrap-anywhere ${
-                mine ? "self-end bg-accent text-on-accent" : "self-start bg-fill"
-              }`}
+                mine ? "origin-bottom-right self-end bg-accent text-on-accent" : "origin-bottom-left self-start bg-fill"
+              } ${opened.has(m.id) ? "" : "message-in"}`}
             >
               {m.body}
             </div>

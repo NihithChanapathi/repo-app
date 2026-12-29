@@ -1,0 +1,363 @@
+/* Landing page only. A plain stylesheet, because this project's Tailwind setup doesn't support CSS modules,
+   so every name starts with "landing-". LandingMotion.landing-tsx sets data-on and data-past while you scroll. */
+.landing-hero {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  min-height: calc(100svh - 124px);
+  padding-bottom: 2.5rem;
+}
+.landing-head-word {
+  display: inline-block;
+  animation: landing-rise 700ms var(--ease-out) backwards;
+}
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+}
+
+.landing-pile {
+  position: relative;
+  height: 32rem;
+}
+.landing-card {
+  position: absolute;
+  width: 15rem;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.landing-card[data-on] {
+  cursor: grabbing;
+}
+.landing-left {
+  top: 0;
+  left: 0;
+}
+.landing-right {
+  top: 2.25rem;
+  right: 0;
+}
+.landing-front {
+  top: 7.5rem;
+  left: 26%;
+}
+.landing-deal {
+  animation: landing-deal 800ms var(--ease-out) backwards;
+}
+@keyframes landing-deal {
+  from {
+    opacity: 0;
+    transform: translateY(9rem) rotate(14deg);
+  }
+}
+
+.landing-item {
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  background: var(--color-field);
+  padding: 0.625rem 0.625rem 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.landing-item svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.landing-item > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.625rem;
+}
+
+.landing-words {
+  padding: 16vh 0 20vh;
+}
+.landing-words p {
+  max-width: 13em;
+  font-size: clamp(2.375rem, 6.4vw, 5.5rem);
+  line-height: 1.06;
+}
+.landing-words span {
+  opacity: 0.22;
+  transition: opacity 350ms ease;
+}
+.landing-words span[data-on] {
+  opacity: 1;
+}
+
+.landing-scene {
+  height: 400vh;
+}
+.landing-stick {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  align-items: center;
+  height: calc(100svh - 76px);
+}
+.landing-how {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+}
+.landing-steps {
+  display: grid;
+  gap: 2.25rem;
+}
+.landing-step {
+  opacity: 0.35;
+  transition: opacity 400ms ease;
+}
+.landing-step[data-on] {
+  opacity: 1;
+}
+
+.landing-phone {
+  position: relative;
+  overflow: hidden;
+  width: 20rem;
+  height: min(37.5rem, calc(100svh - 130px));
+  margin: auto;
+  border: 1px solid var(--color-edge);
+  border-radius: 28px;
+  background: var(--color-field);
+}
+.landing-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.375rem 1.25rem;
+  opacity: 0;
+  transform: translateX(3rem);
+  transition:
+    opacity 300ms ease,
+    transform 550ms var(--ease-out);
+}
+.landing-screen[data-past] {
+  transform: translateX(-3rem);
+}
+.landing-screen[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.landing-shot {
+  position: relative;
+  flex: 0 0 38%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--color-fill);
+}
+.landing-shot svg,
+.landing-shot > div {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.landing-line {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 0.5rem;
+  font-weight: 500;
+}
+.landing-pop {
+  opacity: 0;
+  transform: translateY(1rem) scale(0.96);
+  transition:
+    opacity 250ms ease,
+    transform 500ms var(--ease-out);
+}
+.landing-pop[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.landing-mine,
+.landing-theirs {
+  max-width: 84%;
+  border-radius: 10px;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+}
+.landing-mine {
+  align-self: flex-end;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  transform-origin: bottom right;
+}
+.landing-theirs {
+  align-self: flex-start;
+  background: var(--color-fill);
+  transform-origin: bottom left;
+}
+.landing-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 4px;
+  background: var(--color-accent);
+  padding: 0.25rem 1.25rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-2deg) scale(1.5);
+  transition:
+    opacity 150ms ease,
+    transform 350ms var(--ease-out);
+}
+.landing-stamp[data-on] {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-9deg);
+}
+
+/* School names roll past in place, like an old departures board. */
+.landing-roll {
+  display: grid;
+  overflow: clip;
+  padding-bottom: 0.15em;
+}
+.landing-roll span,
+.landing-shelf > div > div {
+  grid-area: 1 / 1;
+}
+.landing-roll span {
+  opacity: 0;
+  transform: translateY(100%);
+  transition:
+    opacity 300ms ease,
+    transform 600ms var(--ease-out);
+}
+.landing-roll span[data-past] {
+  transform: translateY(-100%);
+}
+.landing-roll span[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.landing-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 13.5rem));
+  gap: 1.75rem;
+  margin-top: 2.25rem;
+}
+.landing-shelf > div {
+  display: grid;
+}
+.landing-shelf > div > div {
+  opacity: 0;
+  transform: translateY(5rem) rotate(9deg);
+  transition:
+    opacity 250ms ease,
+    transform 650ms var(--ease-out);
+}
+.landing-shelf > div > div[data-past] {
+  transform: translateY(-3rem) rotate(-6deg);
+}
+.landing-shelf > div > div[data-on] {
+  opacity: 1;
+  transform: rotate(-1.5deg);
+}
+.landing-shelf > div:nth-child(2) > div[data-on] {
+  transform: rotate(1.5deg);
+}
+
+.landing-join {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  min-height: 100svh;
+  margin-inline: calc(50% - 50vw);
+}
+.landing-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  background: var(--color-accent);
+  padding: 4rem 3rem 4rem max(2rem, calc(50vw - 568px));
+  color: var(--color-on-accent);
+}
+
+@media (max-width: 767px) {
+  .landing-hero {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    min-height: 0;
+  }
+  .landing-pile {
+    height: 20.5rem;
+  }
+  .landing-card {
+    width: 10.625rem;
+  }
+  .landing-front {
+    top: 4.5rem;
+    left: 24%;
+  }
+  .landing-stick {
+    top: 64px;
+    height: calc(100svh - 64px);
+  }
+  .landing-how {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-content: center;
+  }
+  .landing-steps {
+    grid-template-columns: 1fr;
+  }
+  .landing-step {
+    grid-area: 1 / 1;
+    opacity: 0;
+  }
+  .landing-phone {
+    width: 17rem;
+    height: min(29.5rem, calc(100svh - 270px));
+  }
+  .landing-screen {
+    gap: 0.5rem;
+    padding: 1rem;
+    font-size: 0.9375rem;
+  }
+  .landing-shelf {
+    gap: 0.625rem;
+  }
+  .landing-shelf .landing-item {
+    padding: 0.375rem;
+    font-size: 0.8125rem;
+  }
+  .landing-shelf .landing-item > div {
+    display: grid;
+    gap: 0;
+  }
+  .landing-join {
+    grid-template-columns: 1fr;
+  }
+  .landing-panel {
+    padding: 3.5rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-head-word,
+  .landing-deal {
+    animation: none;
+  }
+  .landing-screen,
+  .landing-pop,
+  .landing-stamp,
+  .landing-roll span,
+  .landing-shelf > div > div {
+    transition: opacity 200ms ease;
+  }
+}

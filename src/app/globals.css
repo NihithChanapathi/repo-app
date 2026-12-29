@@ -23,7 +23,13 @@
   --color-alert: #734800; /* form errors (amber, so they don't look like the red buttons) */
 }
 
+@theme {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* things arriving */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* things moving across the screen */
+}
+
 @theme inline {
+  --font-display: var(--font-newsreader), Georgia, serif;
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -33,7 +39,6 @@
     color: var(--color-ink);
   }
   h1 {
-    letter-spacing: -0.035em;
     text-wrap: balance;
   }
   button:not(:disabled),
@@ -49,6 +54,13 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
+}
+
+/* Headings: Newsreader, slightly tightened. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 450;
+  letter-spacing: -0.035em;
 }
 
 /* Shared building blocks, so buttons and fields look the same on every page. */
@@ -133,5 +145,181 @@
   text-underline-offset: 4px;
   &:hover {
     text-decoration-color: currentColor;
+  }
+}
+
+/*
+ * Moving between pages. src/app/template.tsx and the <ViewTransition> tags choose which of these
+ * names to use; the browser takes a picture of the old page and animates it into the new one.
+ */
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition {
+  pointer-events: none; /* clicks still work during an animation */
+}
+::view-transition-group(site-header) {
+  z-index: 10;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+::view-transition-old(.page),
+::view-transition-old(.swap) {
+  animation: vt-out 120ms ease both;
+}
+::view-transition-new(.page) {
+  --from: 0 14px;
+  animation: vt-in 320ms var(--ease-out) 60ms both;
+}
+::view-transition-new(.swap) {
+  --from: 0 8px;
+  animation: vt-in 260ms var(--ease-out) 40ms both;
+}
+::view-transition-old(.nav-forward) {
+  --to: -40px 0;
+  animation: vt-out 180ms var(--ease-out) both;
+}
+::view-transition-new(.nav-forward) {
+  --from: 56px 0;
+  animation: vt-in 360ms var(--ease-out) 40ms both;
+}
+::view-transition-old(.nav-back) {
+  --to: 40px 0;
+  animation: vt-out 180ms var(--ease-out) both;
+}
+::view-transition-new(.nav-back) {
+  --from: -56px 0;
+  animation: vt-in 360ms var(--ease-out) 40ms both;
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    translate: var(--from, 0 0);
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    translate: var(--to, 0 0);
+  }
+}
+
+/* A listing's photo grows from its card into the listing page, and shrinks back. */
+::view-transition-group(.photo) {
+  z-index: 5;
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-image-pair(.photo) {
+  overflow: clip;
+}
+::view-transition-old(.photo),
+::view-transition-new(.photo) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-group(.tab-line) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* Listing cards: rows settle into place as they scroll into view, and photos respond to the mouse. */
+.listing-photo {
+  transition: transform 500ms var(--ease-out);
+}
+.listing-card {
+  transition: transform 160ms var(--ease-out);
+  &:active {
+    transform: scale(0.98);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .listing-card:hover .listing-photo {
+    transform: scale(1.05) rotate(-0.6deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .listing-card {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0.35;
+    translate: 0 36px;
+  }
+}
+
+/* A chat message that just arrived. */
+.message-in {
+  transition:
+    opacity 180ms ease,
+    transform 260ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+
+/* The school picker opens from just below its resting place and closes the same way. */
+.picker {
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  transition:
+    opacity 160ms ease,
+    transform 160ms var(--ease-out),
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
+  &::backdrop {
+    opacity: 0;
+    transition:
+      opacity 160ms ease,
+      overlay 160ms allow-discrete,
+      display 160ms allow-discrete;
+  }
+  &[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 240ms;
+    &::backdrop {
+      opacity: 1;
+    }
+  }
+}
+@starting-style {
+  .picker[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  .picker[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* People who turn on "reduce motion" get quick fades and nothing that moves across the screen. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    --from: 0 0 !important;
+    --to: 0 0 !important;
+  }
+  .listing-card:active,
+  .listing-card:hover .listing-photo,
+  .picker,
+  .message-in {
+    transform: none !important;
   }
 }
