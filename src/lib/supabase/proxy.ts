@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured } from "./env";
 
 const PUBLIC_PREFIXES = ["/login", "/auth"];
+// Exact pages anyone can read while signed out (legal pages must be viewable before sign-in).
+const PUBLIC_PATHS = ["/terms", "/privacy"];
 
 export async function updateSession(request: NextRequest) {
   if (!isSupabaseConfigured) return NextResponse.next({ request });
@@ -29,7 +31,10 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isPublic = path === "/" || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
+  const isPublic =
+    path === "/" ||
+    PUBLIC_PATHS.includes(path) ||
+    PUBLIC_PREFIXES.some((p) => path.startsWith(p));
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();

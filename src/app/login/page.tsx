@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import LoginForm from "./LoginForm";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -21,6 +22,17 @@ export default async function LoginPage({
         </p>
       )}
       <LoginForm next={next ?? "/"} />
+      <p className="mt-4 text-xs text-neutral-500">
+        By signing in you agree to the{" "}
+        <Link href="/terms" className="underline hover:text-neutral-900">
+          Terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="underline hover:text-neutral-900">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </div>
   );
 }
