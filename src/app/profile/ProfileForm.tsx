@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import FormError from "@/components/FormError";
 import { updateDisplayName, type ProfileFormState } from "@/app/actions";
 import { DISPLAY_NAME_MAX } from "@/lib/profile";
 
@@ -10,8 +11,8 @@ export default function ProfileForm({ displayName }: { displayName: string }) {
   const [state, formAction, pending] = useActionState(updateDisplayName, initialState);
 
   return (
-    <form action={formAction} className="mt-6 space-y-3">
-      <label htmlFor="display_name" className="mb-1 block text-sm font-medium">
+    <form action={formAction} className="mt-8 space-y-4">
+      <label htmlFor="display_name" className="field-label">
         Display name
       </label>
       <input
@@ -21,18 +22,18 @@ export default function ProfileForm({ displayName }: { displayName: string }) {
         required
         maxLength={DISPLAY_NAME_MAX}
         autoComplete="nickname"
-        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2"
+        className="field"
       />
-      <p className="text-xs text-neutral-500">Buyers and sellers on your campus see this name.</p>
-      {state.status === "error" && <p className="text-sm text-red-600">{state.message}</p>}
+      <p className="text-sm text-soft">Buyers and sellers on your campus see this name.</p>
+      {state.status === "error" && <FormError>{state.message}</FormError>}
       {state.status === "success" && (
-        <p className="rounded-lg bg-green-50 p-3 text-sm text-green-800">{state.message}</p>
+        <p role="status" className="rounded-sm bg-leaf p-3 text-[0.9375rem]">{state.message}</p>
       )}
       <button
         disabled={pending}
-        className="w-full rounded-lg bg-neutral-900 py-2 font-medium text-white disabled:opacity-60"
+        className="btn w-full"
       >
-        {pending ? "Saving…" : "Save"}
+        {pending ? "Saving…" : "Save name"}
       </button>
     </form>
   );

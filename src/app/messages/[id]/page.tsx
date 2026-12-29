@@ -30,12 +30,12 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
   const listing = convo.listing as unknown as { title: string } | null;
 
   return (
-    <div className="mx-auto max-w-xl">
-      <Link href="/messages" className="text-sm text-neutral-500">
-        ← All messages
+    <div className="mx-auto w-full max-w-xl">
+      <Link href="/messages" className="text-link text-[0.9375rem]">
+        All messages
       </Link>
-      <h1 className="mt-1 truncate text-xl font-bold">{listing?.title ?? "Conversation"}</h1>
-      <Link href={`/listings/${convo.listing_id}`} className="text-sm text-neutral-500 underline">
+      <h1 className="mt-4 text-2xl leading-tight font-medium wrap-anywhere">{listing?.title ?? "Conversation"}</h1>
+      <Link href={`/listings/${convo.listing_id}`} className="text-link text-[0.9375rem]">
         View listing
       </Link>
       <Thread conversationId={id} userId={user.id} initial={messages ?? []} />

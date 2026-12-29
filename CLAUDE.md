@@ -62,5 +62,8 @@ of the codebase.
 | `/check` | skill | run CI's checks locally and explain failures |
 | `/db-change` | skill | make a migration safely |
 | `/explain` | skill | get a beginner-friendly walkthrough of code or a concept |
+| `frontend-design` | skill (third-party) | choose a distinctive look when building or changing UI |
+| `web-design-guidelines` | skill (third-party) | review UI code for accessibility and UX problems |
+| `emil-design-eng` | skill (third-party) | decide on and polish motion and small interaction details |
 | `test-writer` | agent | write Vitest tests for new logic |
 | `rls-reviewer` | agent | do a read-only security review of migrations and queries |

@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { APP_NAME, APP_TAGLINE, CAMPUSES } from "@/config/app";
+import { APP_NAME, APP_TAGLINE, BRAND_COLORS, CAMPUSES } from "@/config/app";
 
 // The picture shown when a link to the site is shared (iMessage, Instagram, X, Slack...).
 // Next.js serves it at /opengraph-image and adds the og:image tags automatically.
@@ -19,29 +19,16 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px",
-          background: "#fafafa",
-          color: "#171717",
+          background: BRAND_COLORS.paper,
+          color: BRAND_COLORS.accent,
         }}
       >
         <div style={{ fontSize: 144, fontWeight: 700, letterSpacing: "-0.04em" }}>{APP_NAME}</div>
-        <div style={{ marginTop: 24, fontSize: 44, color: "#404040", maxWidth: 960 }}>
+        <div style={{ marginTop: 24, fontSize: 44, color: BRAND_COLORS.ink, maxWidth: 960 }}>
           {APP_TAGLINE}
         </div>
-        <div style={{ marginTop: 48, display: "flex", gap: 16 }}>
-          {CAMPUSES.map((c) => (
-            <div
-              key={c.id}
-              style={{
-                padding: "10px 24px",
-                borderRadius: 999,
-                background: "#171717",
-                color: "#ffffff",
-                fontSize: 30,
-              }}
-            >
-              {c.name}
-            </div>
-          ))}
+        <div style={{ marginTop: 48, fontSize: 32, color: BRAND_COLORS.soft }}>
+          {`For students at ${CAMPUSES.map((c) => c.name).join(", ")}`}
         </div>
       </div>
     ),

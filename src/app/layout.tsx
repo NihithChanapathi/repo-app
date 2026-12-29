@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
-import { APP_NAME, APP_TAGLINE } from "@/config/app";
+import { APP_NAME, APP_TAGLINE, BRAND_COLORS } from "@/config/app";
 import Header from "@/components/Header";
 import { SITE_URL } from "@/lib/site";
+
+// Downloaded at build time and served from our own domain.
+const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" });
 
 // Everything depends on the signed-in student, so always render on request.
 export const dynamic = "force-dynamic";
@@ -26,17 +30,19 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: BRAND_COLORS.paper, width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-neutral-50 text-neutral-900 font-sans">
+    <html lang="en" className={`${hanken.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col font-sans">
         <Header />
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
-        <footer className="mx-auto w-full max-w-5xl px-4 py-6 text-xs text-neutral-500">
-          {APP_NAME} is run by students, for students. Meet in public campus spots and never pay
-          for tickets or passes before verifying the transfer.
+        <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-5 py-6 sm:px-8">{children}</main>
+        <footer className="mx-auto w-full max-w-[1200px] px-5 py-8 text-sm text-soft sm:px-8">
+          <p className="max-w-[60ch]">
+            {APP_NAME} is run by students, for students. Meet in public campus spots and never pay for
+            tickets or passes before verifying the transfer.
+          </p>
         </footer>
       </body>
     </html>

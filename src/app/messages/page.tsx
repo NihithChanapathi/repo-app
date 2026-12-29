@@ -36,31 +36,30 @@ export default async function MessagesPage() {
   const signed = await signListingImages(supabase, firstPhotos);
 
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="text-2xl font-bold">Messages</h1>
+    <div className="mx-auto w-full max-w-xl">
+      <h1 className="text-[2rem] leading-tight font-medium sm:text-[2.375rem]">Messages</h1>
       {rows.length === 0 ? (
-        <p className="mt-6 text-sm text-neutral-500">
+        <p className="mt-4 text-soft">
           No conversations yet. Open a listing and tap “Message seller”.
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-neutral-200 overflow-hidden rounded-xl border border-neutral-200 bg-white">
+        <ul className="mt-6 divide-y divide-line border-y border-line">
           {rows.map((c) => {
             const other = c.buyer_id === user.id ? c.seller : c.buyer;
             const thumb = resolveImageUrls(c.listing?.images?.slice(0, 1), signed)[0];
             return (
               <li key={c.id}>
-                <Link href={`/messages/${c.id}`} className="flex items-center gap-3 p-3 hover:bg-neutral-50">
-                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
+                <Link href={`/messages/${c.id}`} className="group flex items-center gap-4 py-4">
+                  <div className="h-14 w-14 shrink-0 overflow-hidden bg-fill">
                     {thumb && (
                       <img src={thumb} alt="" className="h-full w-full object-cover" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium">{c.listing?.title ?? "Listing unavailable"}</div>
-                    <div className="text-xs text-neutral-500">
-                      {other?.display_name ?? "Student"} · {timeAgo(c.created_at)}
-                    </div>
+                    <div className="truncate font-medium underline-offset-4 group-hover:underline">{c.listing?.title ?? "Listing unavailable"}</div>
+                    <div className="truncate text-sm text-soft">{other?.display_name ?? "Student"}</div>
                   </div>
+                  <div className="shrink-0 text-sm text-soft">{timeAgo(c.created_at)}</div>
                 </Link>
               </li>
             );

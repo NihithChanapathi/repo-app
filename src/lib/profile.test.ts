@@ -13,7 +13,7 @@ describe("validateDisplayName", () => {
   });
 
   it.each([[""], ["   "], ["\n\t"], [null], [undefined], [42]])("rejects empty value %j", (raw) => {
-    expect(validateDisplayName(raw)).toEqual({ ok: false, error: "Enter a display name." });
+    expect(validateDisplayName(raw)).toEqual({ ok: false, error: "Enter a name." });
   });
 
   it("rejects names longer than 50 characters", () => {

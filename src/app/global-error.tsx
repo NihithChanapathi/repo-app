@@ -14,21 +14,21 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
 
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="flex min-h-full items-center justify-center bg-neutral-50 px-4 font-sans text-neutral-900">
+      <body className="flex min-h-full items-center justify-center px-5 font-sans">
         <title>{`Something went wrong · ${APP_NAME}`}</title>
-        <div className="max-w-sm text-center">
-          <h1 className="text-2xl font-bold">Something went wrong</h1>
-          <p className="mt-2 text-sm text-neutral-600">
+        <div className="max-w-[25rem]">
+          <h1 className="text-[2rem] leading-tight font-medium sm:text-[2.375rem]">Something went wrong</h1>
+          <p className="mt-3 text-soft">
             {APP_NAME} hit an unexpected error. Try again, or come back in a minute.
           </p>
-          <div className="mt-6 flex items-center justify-center gap-4 text-sm">
+          <div className="mt-7 flex items-center gap-6">
             <button
               onClick={() => retry()}
-              className="rounded-full bg-neutral-900 px-4 py-1.5 font-medium text-white hover:bg-neutral-700"
+              className="btn"
             >
               Try again
             </button>
-            <Link href="/" className="text-neutral-600 hover:text-neutral-900">
+            <Link href="/" className="text-link">
               Go home
             </Link>
           </div>

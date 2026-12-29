@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import FormError from "@/components/FormError";
 import { categoryLabel } from "@/config/app";
 import { formatDate, formatPrice, timeAgo } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -38,11 +39,12 @@ export default async function ListingPage({ params, searchParams }: Props) {
   const signed = await signListingImages(supabase, [l.images]);
   const images = resolveImageUrls(l.images, signed);
 
+  const statusLabel = l.status === "sold" ? "Sold" : l.status === "removed" ? "Removed" : null;
   const isOwner = l.seller_id === user.id;
   const details: [string, string | null][] = [
     ["Category", categoryLabel(l.category)],
     ["Condition", l.condition],
-    ["Pickup / area", l.location],
+    ["Pickup", l.location],
     ["Event date", l.event_date ? formatDate(l.event_date) : null],
     [
       "Lease",
@@ -51,52 +53,52 @@ export default async function ListingPage({ params, searchParams }: Props) {
   ];
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <div className="space-y-2">
+    <div className="grid gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-14">
+      <div className="space-y-3">
         {images.length === 0 && (
-          <div className="flex aspect-square items-center justify-center rounded-xl bg-neutral-100 text-neutral-400">
+          <div className="flex aspect-square items-center justify-center bg-fill text-soft">
             No photo
           </div>
         )}
-        {images.map((src) => (
-          <img key={src} src={src} alt={l.title} className="w-full rounded-xl object-cover" />
+        {images.map((src, i) => (
+          <img key={src} src={src} alt={i === 0 ? l.title : `${l.title}, photo ${i + 1}`} className="w-full bg-fill" />
         ))}
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-6">
         <div>
-          {l.status !== "active" && (
-            <span className="mb-2 inline-block rounded-full bg-neutral-200 px-2 py-0.5 text-xs font-medium uppercase">
-              {l.status}
-            </span>
+          {statusLabel && (
+            <p className="mb-3 inline-block rounded-sm bg-clay px-2.5 py-1 text-sm font-medium">
+              {statusLabel}
+            </p>
           )}
-          <h1 className="text-2xl font-bold">{l.title}</h1>
-          <p className="mt-1 text-2xl font-semibold">{formatPrice(l.price_cents)}</p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <h1 className="text-[2rem] leading-[1.1] font-medium wrap-anywhere sm:text-[2.375rem]">{l.title}</h1>
+          <p className="mt-3 text-2xl font-medium tabular-nums">{formatPrice(l.price_cents)}</p>
+          <p className="mt-1 text-[0.9375rem] text-soft">
             Posted {timeAgo(l.created_at)} by {l.seller?.display_name ?? "a student"}
           </p>
         </div>
 
-        <dl className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white text-sm">
+        <dl className="divide-y divide-line border-y border-line text-[0.9375rem]">
           {details
             .filter(([, v]) => v)
             .map(([k, v]) => (
-              <div key={k} className="flex justify-between px-4 py-2">
-                <dt className="text-neutral-500">{k}</dt>
-                <dd className="font-medium">{v}</dd>
+              <div key={k} className="flex justify-between gap-6 py-3">
+                <dt className="text-soft">{k}</dt>
+                <dd className="text-right font-medium wrap-anywhere">{v}</dd>
               </div>
             ))}
         </dl>
 
-        {l.description && <p className="whitespace-pre-wrap text-sm">{l.description}</p>}
+        {l.description && <p className="whitespace-pre-wrap wrap-anywhere">{l.description}</p>}
 
-        {error === "chat" && <p className="text-sm text-red-600">Couldn&apos;t start the chat. Try again.</p>}
+        {error === "chat" && <FormError>Couldn&apos;t start the chat. Try again.</FormError>}
         {error === "status" && (
-          <p className="text-sm text-red-600">Couldn&apos;t update this listing. Refresh and try again.</p>
+          <FormError>Couldn&apos;t update this listing. Refresh and try again.</FormError>
         )}
 
         {isOwner && l.moderator_locked ? (
-          <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
+          <p className="rounded-sm bg-clay p-4 text-[0.9375rem]">
             This listing was removed by moderators and can&apos;t be relisted. Contact us if you
             think this was a mistake.
           </p>
@@ -104,50 +106,52 @@ export default async function ListingPage({ params, searchParams }: Props) {
           <div className="flex gap-2">
             {l.status === "active" ? (
               <form action={setListingStatus.bind(null, l.id, "sold")}>
-                <button className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
+                <button className="btn">
                   Mark as sold
                 </button>
               </form>
             ) : (
               <form action={setListingStatus.bind(null, l.id, "active")}>
-                <button className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
+                <button className="btn">
                   Relist
                 </button>
               </form>
             )}
             <form action={setListingStatus.bind(null, l.id, "removed")}>
-              <button className="rounded-lg border border-neutral-300 px-4 py-2 text-sm">Delete</button>
+              <button className="btn btn-quiet">Delete</button>
             </form>
           </div>
         ) : (
           l.status === "active" && (
             <form action={startConversation.bind(null, l.id)}>
-              <button className="w-full rounded-lg bg-neutral-900 py-2.5 font-medium text-white">
+              <button className="btn w-full">
                 Message seller
               </button>
             </form>
           )
         )}
 
-        <div className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
+        <div className="rounded-sm bg-leaf p-4 text-sm">
           Safety: meet in a public campus spot, keep the conversation in the app, and for tickets,
           parking passes or subleases, confirm the official transfer before you pay.
         </div>
 
         {!isOwner && (
-          <details className="text-sm">
-            <summary className="cursor-pointer text-neutral-500">Report this listing</summary>
+          <details className="text-[0.9375rem]" open={Boolean(reported)}>
+            <summary className="text-soft underline-offset-4 hover:underline">Report this listing</summary>
             {reported ? (
-              <p className="mt-2 text-green-700">Thanks, we&apos;ll take a look.</p>
+              <p className="mt-3 font-medium">Thanks, we&apos;ll take a look.</p>
             ) : (
-              <form action={reportListing.bind(null, l.id)} className="mt-2 flex gap-2">
+              <form action={reportListing.bind(null, l.id)} className="mt-3 flex gap-2">
                 <input
                   name="reason"
                   required
+                  minLength={3}
+                  aria-label="What's wrong with this listing?"
                   placeholder="What's wrong?"
-                  className="flex-1 rounded-lg border border-neutral-300 px-3 py-1.5"
+                  className="field min-w-0 flex-1"
                 />
-                <button className="rounded-lg border border-neutral-300 px-3 py-1.5">Send</button>
+                <button className="btn btn-quiet">Send report</button>
               </form>
             )}
           </details>

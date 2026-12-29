@@ -34,3 +34,18 @@ export function campusForEmail(email: string) {
 }
 
 export const MAX_PHOTOS = 4;
+
+/**
+ * What the sign-up and password-reset emails contain.
+ * "link": Supabase's default emails. "code": emails with a short code to type in.
+ * Switch to "code" only after changing the email templates (docs/AUTH_EMAILS.md).
+ */
+export const AUTH_EMAIL_STYLE = "link" as "link" | "code";
+
+/** Colors for places that can't read CSS. Keep in step with src/app/globals.css. */
+export const BRAND_COLORS = {
+  paper: "#ebe5da",
+  ink: "#2a211c",
+  soft: "#564e48",
+  accent: "#78322a",
+} as const;

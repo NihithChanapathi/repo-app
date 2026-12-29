@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { signOut } from "@/app/actions";
 import { CAMPUSES } from "@/config/app";
 import { createClient } from "@/lib/supabase/server";
 import ProfileForm from "./ProfileForm";
@@ -23,19 +25,27 @@ export default async function ProfilePage() {
   const campus = CAMPUSES.find((c) => c.id === profile.campus_id)?.name ?? profile.campus_id;
 
   return (
-    <div className="mx-auto max-w-sm py-10">
-      <h1 className="text-2xl font-bold">Your profile</h1>
-      <dl className="mt-6 space-y-3 rounded-xl border border-neutral-200 bg-white p-4 text-sm">
-        <div>
-          <dt className="text-neutral-500">Email</dt>
-          <dd className="font-medium break-all">{user.email}</dd>
+    <div className="mx-auto w-full max-w-[25rem] pt-6 pb-16 sm:pt-10">
+      <h1 className="text-[2rem] leading-tight font-medium sm:text-[2.375rem]">Your profile</h1>
+      <dl className="mt-6 divide-y divide-line border-y border-line text-[0.9375rem]">
+        <div className="flex justify-between gap-6 py-3">
+          <dt className="text-soft">Email</dt>
+          <dd className="text-right font-medium wrap-anywhere">{user.email}</dd>
         </div>
-        <div>
-          <dt className="text-neutral-500">Campus</dt>
+        <div className="flex justify-between gap-6 py-3">
+          <dt className="text-soft">Campus</dt>
           <dd className="font-medium">{campus}</dd>
         </div>
       </dl>
       <ProfileForm displayName={profile.display_name} />
+      <div className="mt-10 flex items-center justify-between border-t border-line pt-6 text-[0.9375rem]">
+        <Link href="/update-password" className="text-link">
+          Change password
+        </Link>
+        <form action={signOut}>
+          <button className="text-link">Sign out</button>
+        </form>
+      </div>
     </div>
   );
 }
