@@ -1,7 +1,7 @@
 # QA checklist
 
 Run this on **production** with a real phone before beta (#25) and again before launch. You need two accounts
-on **different campuses** (e.g. an `@ncsu.edu` and an `@unc.edu` address) for the isolation checks. A friend's
+on **different campuses** (e.g. an `@ncsu.edu` and an `@unc.edu` address) for the cross-school checks. A friend's
 account works.
 
 File a GitHub Issue (Bug report template) for anything that fails, with the step number and a screenshot.
@@ -16,8 +16,8 @@ File a GitHub Issue (Bug report template) for anything that fails, with the step
 
 ## 2. Sign in
 
-- [ ] 2.1 Creating an account with a non-campus email (e.g. gmail) or a short password is rejected with a clear message.
-- [ ] 2.2 A campus email gets a confirmation email within a minute, and the sender looks legitimate (your domain, not Supabase).
+- [ ] 2.1 Creating an account with a non-school email (e.g. gmail) or a short password is rejected with a clear message.
+- [ ] 2.2 A school email gets a confirmation email within a minute, and the sender looks legitimate (your domain, not Supabase).
 - [ ] 2.3 The link or code works on the **live site** (not localhost), and you finish signed in with the name you chose.
 - [ ] 2.4 Opening the same link a second time doesn't sign you in again (expected) and shows a helpful error.
 - [ ] 2.5 You can sign out from the profile page and sign back in with your password. A wrong password shows a clear message.
@@ -28,7 +28,7 @@ File a GitHub Issue (Bug report template) for anything that fails, with the step
 
 ## 3. Profile
 
-- [ ] 3.1 `/profile` shows your email and the correct campus.
+- [ ] 3.1 `/profile` shows your email and the correct school.
 - [ ] 3.2 Changing the display name works, and it shows on your listings.
 - [ ] 3.3 An empty name or one over 50 characters is rejected with a clear message.
 
@@ -36,7 +36,7 @@ File a GitHub Issue (Bug report template) for anything that fails, with the step
 
 - [ ] 4.1 Post a listing with 2+ photos taken with the phone camera.
 - [ ] 4.2 A non-image file or a photo over 5 MB is rejected with a clear message.
-- [ ] 4.3 The listing appears in the campus feed with its photo.
+- [ ] 4.3 The listing appears in the school feed with its photo.
 - [ ] 4.4 Mark as sold: the badge shows, and the listing leaves the active feed. Relist works.
 - [ ] 4.5 Delete removes it from the feed.
 
@@ -47,11 +47,13 @@ File a GitHub Issue (Bug report template) for anything that fails, with the step
 - [ ] 5.3 Tapping "Message seller" twice doesn't create two chats.
 - [ ] 5.4 The inbox lists the conversation with the other person's display name.
 
-## 6. Campus isolation (two accounts, **different** campuses)
+## 6. Other schools (two accounts, **different** campuses)
 
-- [ ] 6.1 The UNC account doesn't see NC State listings in the feed or search.
-- [ ] 6.2 Opening an NC State listing's URL directly as the UNC account shows the 404 page.
-- [ ] 6.3 Opening an NC State listing's photo URL as the UNC account (or signed out) doesn't load the photo.
+- [ ] 6.1 The UNC account's home page shows UNC listings only. Picking NC State, or all schools, shows the others.
+- [ ] 6.2 The UNC account can message an NC State seller, and both see each other's names.
+- [ ] 6.3 Once the NC State listing is sold or removed, the UNC account gets the 404 page for it.
+- [ ] 6.4 A listing posted by the UNC account always goes up under UNC.
+- [ ] 6.5 An address at a school we've never had (any `.edu`) can create an account.
 
 ## 7. Reporting and moderation
 

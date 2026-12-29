@@ -126,8 +126,8 @@ Things to know:
 - `status` can only be `active`, `sold` or `removed` (it's an enum, a fixed list of allowed values).
 - **Always set `moderator_locked`.** Without it, the seller can set their listing back to `active` themselves.
   (Requires the issue #39 migration to be applied.)
-- **Photos can still be seen by students on the same campus** who open them through the app, and anyone holding a
-  signed photo link can view it for about an hour after it was made. For harmful photos, also delete the files:
+- **Photos stop loading for other students once the listing is removed**, but anyone holding a signed photo link
+  can view it for about an hour after it was made. For harmful photos, also delete the files:
   **Storage** → **listing-images** → open the folder named after the seller's user id → select the files named in
   the listing's `images` column → **Delete**.
 

@@ -6,7 +6,7 @@ import AuthShell from "@/components/AuthShell";
 import CheckEmail from "@/components/CheckEmail";
 import EmailField, { EMAIL_ERROR } from "@/components/EmailField";
 import FormError from "@/components/FormError";
-import { AUTH_EMAIL_STYLE, campusForEmail } from "@/config/app";
+import { AUTH_EMAIL_STYLE, schoolDomain } from "@/config/app";
 import { authErrorMessage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 import { useSessionRedirect } from "@/lib/use-session-redirect";
@@ -28,7 +28,7 @@ export default function ResetForm() {
     e.preventDefault();
     const form = e.currentTarget;
     setError(null);
-    if (!campusForEmail(email)) {
+    if (!schoolDomain(email)) {
       setEmailError(EMAIL_ERROR);
       form.querySelector<HTMLInputElement>("#email")?.focus();
       return;

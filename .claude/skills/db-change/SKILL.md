@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Database change
 
-This app stores private data (profiles, conversations, messages) and limits listings to the user's campus.
+This app stores private data (profiles, conversations, messages) and limits selling to the user's own school.
 **Row-level security (RLS) is what keeps one student from reading another's messages.** CONTRIBUTING.md requires
 RLS on every table. Treat that as non-negotiable.
 

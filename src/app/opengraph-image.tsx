@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { APP_NAME, APP_TAGLINE, BRAND_COLORS, CAMPUSES } from "@/config/app";
+import { APP_NAME, APP_TAGLINE, BRAND_COLORS } from "@/config/app";
 
 // The picture shown when a link to the site is shared (iMessage, Instagram, X, Slack...).
 // Next.js serves it at /opengraph-image and adds the og:image tags automatically.
@@ -28,7 +28,7 @@ export default function OpengraphImage() {
           {APP_TAGLINE}
         </div>
         <div style={{ marginTop: 48, fontSize: 32, color: BRAND_COLORS.soft }}>
-          {`For students at ${CAMPUSES.map((c) => c.name).join(", ")}`}
+          For students with a .edu email
         </div>
       </div>
     ),
