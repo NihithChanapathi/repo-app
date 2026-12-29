@@ -24,7 +24,7 @@ export default function ProfileForm({ displayName }: { displayName: string }) {
         autoComplete="nickname"
         className="field"
       />
-      <p className="text-sm text-soft">Buyers and sellers on your campus see this name.</p>
+      <p className="text-sm text-soft">Buyers and sellers see this name.</p>
       {state.status === "error" && <FormError>{state.message}</FormError>}
       {state.status === "success" && (
         <p role="status" className="rounded-sm bg-leaf p-3 text-[0.9375rem]">{state.message}</p>

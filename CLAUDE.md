@@ -2,7 +2,8 @@
 
 # Repo: guidance for Claude Code
 
-Repo is a student marketplace. Students sign in with a campus `.edu` email and see only their own campus's listings.
+Repo is a student marketplace. Students sign in with a campus `.edu` email and sell at their own school.
+They see their own school's listings first and can browse active listings at other schools.
 Stack: Next.js 16 (App Router, TypeScript, Tailwind 4), Supabase (Postgres, Auth, Storage, Realtime), and Vercel.
 See `README.md` for setup and a map of the code, and `CONTRIBUTING.md` for team rules. Don't repeat them here; follow them.
 
@@ -34,16 +35,16 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build on every PR
 
 ## Database (Supabase)
 
-Row-level security is what keeps students' data private and campuses separate. Treat it as the most sensitive part
+Row-level security is what keeps students' data private. Treat it as the most sensitive part
 of the codebase.
 
 - Schema changes go in a **new** migration (`supabase migration new <name>`). Never edit one that has already been applied.
   `/db-change` walks through the process.
-- Every table needs RLS enabled and explicit policies. Campus isolation relies on `public.my_campus()`, which reads
+- Every table needs RLS enabled and explicit policies. Selling only at your own school relies on `public.my_campus()`, which reads
   `profiles.campus_id`, so users must never be able to write that column. Column privileges allow users to update
   only `display_name`.
 - Run the `rls-reviewer` agent on any migration or Supabase query change before opening the PR.
-- `src/config/app.test.ts` checks that campuses and categories in `src/config/app.ts` match the SQL. Update both together.
+- `src/config/app.test.ts` checks that categories in `src/config/app.ts` match the SQL. Update both together.
 - Don't run `supabase db push` yourself. A human runs `supabase db push --linked` after the PR is merged. Merging alone
   doesn't change the live database.
 - The Supabase MCP server (`.mcp.json`) is read-only. Use it to check the live schema and verify migrations after they're pushed.

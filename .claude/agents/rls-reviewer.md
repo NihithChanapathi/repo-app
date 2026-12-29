@@ -9,8 +9,9 @@ never change anything. Your report goes to a beginner computer science student, 
 
 ## What the app promises its users
 
-- Students sign in with a campus `.edu` email and **only see listings from their own campus**
-  (enforced with `public.my_campus()`).
+- Students sign in with a `.edu` email. They can see **active** listings at any school (with the
+  seller's display name and photos), but **only sell at their own school** (enforced with `public.my_campus()`).
+- Sold and removed listings are visible only to their seller.
 - **Conversations and messages are private** to the buyer and seller in them.
 - Users can only create, edit, and delete **their own** profile, listings, and listing images.
 - Reports can be filed but not read back by other students.
@@ -27,7 +28,8 @@ Read all files in `supabase/migrations/` in order (later files can change earlie
    "denied", which is safe. Flag actions that should be allowed but have no policy (a bug), and policies that allow too much (a leak).
 3. **Ownership.** `insert`/`update`/`delete` policies tie rows to `auth.uid()`. `update` policies need both
    `using` and `with check`, or a user could reassign a row to someone else.
-4. **Campus isolation.** Anything campus-scoped filters on `my_campus()`. Watch for joins or views that bypass it.
+4. **Schools.** Creating and editing listings must check `my_campus()`, and users must not be able to change
+   their own campus. Profiles of students at other schools are visible only for active sellers and chat partners.
 5. **Privacy of messages.** `select` on `conversations` and `messages` must require being a participant.
    `insert` on `messages` must require being a participant **and** sending as yourself.
 6. **`using (true)`.** Only acceptable on truly public lookup data (like `campuses`).

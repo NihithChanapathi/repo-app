@@ -8,7 +8,7 @@ import EmailField, { EMAIL_ERROR } from "@/components/EmailField";
 import FormError from "@/components/FormError";
 import NameField from "@/components/NameField";
 import PasswordField from "@/components/PasswordField";
-import { campusForEmail } from "@/config/app";
+import { schoolDomain } from "@/config/app";
 import { authErrorMessage, passwordProblem } from "@/lib/auth";
 import { confirmSignupCode } from "@/lib/finish-signup";
 import { validateDisplayName } from "@/lib/profile";
@@ -42,7 +42,7 @@ export default function SignUpForm({ next }: { next: string }) {
     const checkedName = validateDisplayName(name);
     const found: Errors = {
       name: checkedName.ok ? undefined : checkedName.error,
-      email: campusForEmail(email) ? undefined : EMAIL_ERROR,
+      email: schoolDomain(email) ? undefined : EMAIL_ERROR,
       password: passwordProblem(password) ?? undefined,
     };
     setErrors(found);
@@ -63,7 +63,7 @@ export default function SignUpForm({ next }: { next: string }) {
       setStep("form");
     } else if (data.session) {
       // Only happens if "Confirm email" is turned off in Supabase. Accounts must prove they own
-      // the address (that's what keeps campuses separate), so don't carry on signed in.
+      // the address (that's what makes this students only), so don't carry on signed in.
       await createClient().auth.signOut();
       setErrors({ form: "Sign-up is unavailable right now. Please try again later." });
       setStep("form");
@@ -113,7 +113,7 @@ export default function SignUpForm({ next }: { next: string }) {
   return (
     <AuthShell
       title="Create your account"
-      intro="You’ll need a school email from NC State, UNC or Duke."
+      intro="Use your school email. Any address ending in .edu works."
     >
       <form onSubmit={onSubmit} noValidate className="mt-8 space-y-4">
         <NameField value={name} onChange={edit("name", setName)} error={errors.name} />

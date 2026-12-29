@@ -1,18 +1,19 @@
 import Link from "next/link";
-import { CAMPUSES, CATEGORIES } from "@/config/app";
+import { CATEGORIES } from "@/config/app";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
+import CampusPicker, { type School } from "@/components/CampusPicker";
 import ListingCard, { type ListingSummary } from "@/components/ListingCard";
 import { resolveImageUrls, signListingImages } from "@/lib/listing-images";
 
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; q?: string }>;
+  searchParams: Promise<{ category?: string; q?: string; campus?: string }>;
 }) {
   if (!isSupabaseConfigured) return <SetupNotice />;
 
-  const { category, q } = await searchParams;
+  const { category, q, campus: requested } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -22,33 +23,51 @@ export default async function Home({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("campus_id")
+    .select("campus:campuses(id, name)")
     .eq("id", user.id)
     .single();
-  const campus = CAMPUSES.find((c) => c.id === profile?.campus_id);
+  const home = (profile?.campus as unknown as School | null) ?? null;
+
+  // ?campus= is another school's id, or "all". Without it, students see their own school.
+  const [{ data: active }, { data: other }] = await Promise.all([
+    supabase.rpc("campuses_with_listings"),
+    requested && requested !== "all" && requested !== home?.id
+      ? supabase.from("campuses").select("id, name").eq("id", requested).maybeSingle()
+      : { data: null },
+  ]);
+  const showAll = requested === "all";
+  const campus: School | null = showAll ? null : (other ?? home);
+  const atHome = !showAll && campus?.id === home?.id;
 
   let query = supabase
     .from("listings")
-    .select("id, title, price_cents, category, images, created_at")
+    .select("id, title, price_cents, category, images, created_at, campus:campuses(name)")
     .eq("status", "active")
     .order("created_at", { ascending: false })
     .limit(60);
+  if (campus) query = query.eq("campus_id", campus.id);
   if (category && CATEGORIES.some((c) => c.id === category)) query = query.eq("category", category);
   if (q) query = query.ilike("title", `%${q.replace(/[%,()]/g, " ").trim()}%`);
   const { data } = await query;
-  const rows = (data ?? []) as ListingSummary[];
+  const rows = (data ?? []) as unknown as (ListingSummary & { campus: { name: string } | null })[];
   // Photos are private: turn stored paths into signed URLs with one request for
   // the page. Cards only show the first photo, so only that one is signed.
   const covers = rows.map((l) => l.images.slice(0, 1));
   const signed = await signListingImages(supabase, covers);
-  const listings = rows.map((l, i) => ({ ...l, images: resolveImageUrls(covers[i], signed) }));
+  const listings = rows.map((l, i) => ({
+    ...l,
+    images: resolveImageUrls(covers[i], signed),
+    campusName: showAll ? l.campus?.name : undefined,
+  }));
 
   const tab = (active: boolean) =>
     `-mb-px whitespace-nowrap border-b-2 pb-3 -outline-offset-2 ${
       active ? "border-accent font-medium text-accent" : "border-transparent text-soft hover:text-ink"
     }`;
+  const campusParam = showAll ? "all" : atHome ? undefined : campus?.id;
   const categoryHref = (id?: string) => {
     const params = new URLSearchParams();
+    if (campusParam) params.set("campus", campusParam);
     if (id) params.set("category", id);
     if (q) params.set("q", q);
     return params.size ? `/?${params}` : "/";
@@ -58,7 +77,15 @@ export default async function Home({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
         <h1 className="text-[2rem] leading-tight font-medium sm:text-[2.5rem]">
-          For sale at {campus?.name ?? "your campus"}
+          For sale at{" "}
+          <CampusPicker
+            label={showAll ? "all schools" : (campus?.name ?? "your school")}
+            current={showAll ? "all" : campus?.id}
+            home={home}
+            active={(active ?? []) as (School & { listings: number })[]}
+            category={category}
+            q={q}
+          />
         </h1>
         <form role="search" className="w-full sm:w-80">
           <input
@@ -70,6 +97,7 @@ export default async function Home({
             className="field border-transparent bg-fill"
           />
           {category && <input type="hidden" name="category" value={category} />}
+          {campusParam && <input type="hidden" name="campus" value={campusParam} />}
         </form>
       </div>
 
@@ -102,8 +130,16 @@ export default async function Home({
         <div className="py-16">
           <p className="text-xl font-medium">No listings match.</p>
           <p className="mt-1 text-soft">Try another word or category.</p>
+          <Link href={campusParam ? `/?campus=${campusParam}` : "/"} className="btn btn-quiet mt-6">
+            Clear search
+          </Link>
+        </div>
+      ) : !atHome ? (
+        <div className="py-16">
+          <p className="text-xl font-medium">Nothing for sale here yet.</p>
+          <p className="mt-1 text-soft">Try another school, or go back to yours.</p>
           <Link href="/" className="btn btn-quiet mt-6">
-            Show all listings
+            Back to {home?.name ?? "your school"}
           </Link>
         </div>
       ) : (
@@ -121,8 +157,8 @@ export default async function Home({
 
 function Landing() {
   const facts = [
-    ["School email required", "Open to students at NC State, UNC Chapel Hill and Duke."],
-    ["Your campus only", "Students at other schools can’t see your listings."],
+    ["School email required", "Any .edu address works, at any school."],
+    ["Your school first", "See what’s for sale at yours, then look around other schools."],
     ["Meet on campus", "Message the seller, then pick a public spot to meet."],
   ];
   return (

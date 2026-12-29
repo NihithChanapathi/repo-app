@@ -7,7 +7,7 @@ import CheckEmail from "@/components/CheckEmail";
 import EmailField, { EMAIL_ERROR } from "@/components/EmailField";
 import FormError from "@/components/FormError";
 import PasswordField from "@/components/PasswordField";
-import { campusForEmail } from "@/config/app";
+import { schoolDomain } from "@/config/app";
 import { authErrorMessage } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 import { useSessionRedirect } from "@/lib/use-session-redirect";
@@ -39,7 +39,7 @@ export default function LoginForm({ next, linkFailed }: { next: string; linkFail
     e.preventDefault();
     const form = e.currentTarget;
     const found = {
-      email: campusForEmail(email) ? undefined : EMAIL_ERROR,
+      email: schoolDomain(email) ? undefined : EMAIL_ERROR,
       password: password ? undefined : "Enter your password.",
     };
     setErrors(found);

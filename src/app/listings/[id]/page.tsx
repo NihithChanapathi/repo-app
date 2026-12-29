@@ -31,10 +31,13 @@ export default async function ListingPage({ params, searchParams }: Props) {
 
   const { data: l } = await supabase
     .from("listings")
-    .select("*, seller:profiles(display_name)")
+    .select("*, seller:profiles(display_name), campus:campuses(name)")
     .eq("id", id)
     .maybeSingle();
   if (!l) notFound();
+
+  const { data: me } = await supabase.from("profiles").select("campus_id").eq("id", user.id).single();
+  const otherSchool = me && me.campus_id !== l.campus_id ? l.campus?.name : null;
 
   const signed = await signListingImages(supabase, [l.images]);
   const images = resolveImageUrls(l.images, signed);
@@ -42,6 +45,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
   const statusLabel = l.status === "sold" ? "Sold" : l.status === "removed" ? "Removed" : null;
   const isOwner = l.seller_id === user.id;
   const details: [string, string | null][] = [
+    ["School", l.campus?.name ?? null],
     ["Category", categoryLabel(l.category)],
     ["Condition", l.condition],
     ["Pickup", l.location],
@@ -132,6 +136,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
         )}
 
         <div className="rounded-sm bg-leaf p-4 text-sm">
+          {otherSchool && `This listing is at ${otherSchool}, not your school. Agree on where to meet before you pay. `}
           Safety: meet in a public campus spot, keep the conversation in the app, and for tickets,
           parking passes or subleases, confirm the official transfer before you pay.
         </div>

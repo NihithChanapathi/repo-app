@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions";
-import { CAMPUSES } from "@/config/app";
 import { createClient } from "@/lib/supabase/server";
 import ProfileForm from "./ProfileForm";
 
@@ -17,12 +16,12 @@ export default async function ProfilePage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("campus_id, display_name")
+    .select("display_name, campus:campuses(name)")
     .eq("id", user.id)
     .single();
   if (!profile) redirect("/login?next=/profile");
 
-  const campus = CAMPUSES.find((c) => c.id === profile.campus_id)?.name ?? profile.campus_id;
+  const campus = profile.campus as unknown as { name: string } | null;
 
   return (
     <div className="mx-auto w-full max-w-[25rem] pt-6 pb-16 sm:pt-10">
@@ -33,8 +32,8 @@ export default async function ProfilePage() {
           <dd className="text-right font-medium wrap-anywhere">{user.email}</dd>
         </div>
         <div className="flex justify-between gap-6 py-3">
-          <dt className="text-soft">Campus</dt>
-          <dd className="font-medium">{campus}</dd>
+          <dt className="text-soft">School</dt>
+          <dd className="font-medium">{campus?.name}</dd>
         </div>
       </dl>
       <ProfileForm displayName={profile.display_name} />

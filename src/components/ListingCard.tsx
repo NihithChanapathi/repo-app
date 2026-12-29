@@ -10,6 +10,8 @@ export type ListingSummary = {
   /** Display URLs (signed by the page), not raw storage paths. */
   images: string[];
   created_at: string;
+  /** Shown when the page mixes listings from several schools. */
+  campusName?: string;
 };
 
 export default function ListingCard({ l }: { l: ListingSummary }) {
@@ -28,7 +30,10 @@ export default function ListingCard({ l }: { l: ListingSummary }) {
         </div>
         <div className="tabular-nums">{formatPrice(l.price_cents)}</div>
       </div>
-      <div className="text-sm text-soft">{timeAgo(l.created_at)}</div>
+      <div className="text-sm text-soft">
+        {l.campusName && <span className="block truncate">{l.campusName}</span>}
+        {timeAgo(l.created_at)}
+      </div>
     </Link>
   );
 }
